@@ -63,9 +63,14 @@ storage/numbers/
 - `scope`：`today`（今日）、`calculation`（試算）、`demo-user-01`（demo 會員本人）
 - `category`：`numbers`、`five-elements`
 
+黃金名單圖檔使用 `public/charts/gold-list/{memberId}/{category}/{fileName}`，例如：
+`GET /api/charts/gold-list/demo-member-01/five-elements/reci.png`。
+`GET /api/charts` 也會列出黃金名單圖檔，項目包含 `scope: "gold-list"` 與 `memberId`。
+
 | 方法與路徑 | Response |
 | --- | --- |
-| `GET /api/charts` | `{ success, result: { scope, category, fileName, url }[] }` |
+| `GET /api/charts` | `{ success, result: { scope, memberId?, category, fileName, url }[] }` |
 | `GET /api/charts/:scope/:category/:fileName` | 圖檔；不存在時 `404` |
+| `GET /api/charts/gold-list/:memberId/:category/:fileName` | 黃金名單圖檔；不存在時 `404` |
 
 tsm-static-2.0 的五行進階卡片以此取圖（本人 `self` 對應 `demo-user-01`）；數字進階卡片改用上方的圖卡組。

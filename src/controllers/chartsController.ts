@@ -15,15 +15,25 @@ export const getCharts = async (_req: Request, res: Response, next: NextFunction
 
 export const getChartImage = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { scope, category, fileName } = req.params;
-    if (!scope || !category || !fileName) {
+    const { scope, memberId, category, fileName } = req.params;
+    if (!category || !fileName) {
       return res.status(400).json({
         success: false,
         error: "Chart scope, category and file name are required"
       });
     }
 
-    const filePath = await getDemoChart(scope, category, fileName);
+    let filePath: string | null;
+    if (memberId) {
+      filePath = await getDemoChart("gold-list", category, fileName, memberId);
+    } else if (scope) {
+      filePath = await getDemoChart(scope, category, fileName);
+    } else {
+      return res.status(400).json({
+        success: false,
+        error: "Chart scope, category and file name are required"
+      });
+    }
 
     if (!filePath) {
       return res.status(404).json({

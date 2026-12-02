@@ -9,8 +9,9 @@ import type { ChartImageFile, DemoChartScope } from "../types/chart.js";
  */
 const chartsDirectory = resolve(dirname(fileURLToPath(import.meta.url)), "../../public/charts");
 const supportedExtensions = new Set([".jpg", ".jpeg", ".png", ".webp"]);
+const goldListDirectory = resolve(chartsDirectory, "gold-list");
 
-export const DEMO_CHART_SCOPES: readonly DemoChartScope[] = ["today", "calculation", "demo-user-01"];
+export const DEMO_CHART_SCOPES: readonly DemoChartScope[] = ["today", "calculation", "demo-user-01", "gold-list"];
 
 export const isDemoChartScope = (value: unknown): value is DemoChartScope =>
   DEMO_CHART_SCOPES.includes(value as DemoChartScope);
@@ -31,20 +32,62 @@ export const listCategory = async (scope: DemoChartScope, category: string): Pro
     .sort((first, second) => first.fileName.localeCompare(second.fileName));
 };
 
+const listGoldListCategory = async (memberId: string, category: string): Promise<ChartImageFile[]> => {
+  const members = await readEntries(goldListDirectory);
+  if (!members.some((entry) => entry.isDirectory() && entry.name === memberId)) return [];
+
+  const memberPath = resolve(goldListDirectory, memberId);
+  const categories = await readEntries(memberPath);
+  if (!categories.some((entry) => entry.isDirectory() && entry.name === category)) return [];
+
+  const categoryPath = resolve(memberPath, category);
+  return (await readEntries(categoryPath))
+    .filter((file) => file.isFile() && supportedExtensions.has(extname(file.name).toLowerCase()))
+    .map((file): ChartImageFile => ({
+      scope: "gold-list",
+      memberId,
+      category,
+      fileName: file.name,
+      filePath: resolve(categoryPath, file.name),
+    }))
+    .sort((first, second) => first.fileName.localeCompare(second.fileName));
+};
+
 export const list = async (): Promise<ChartImageFile[]> => {
   const images: ChartImageFile[] = [];
-  for (const scope of DEMO_CHART_SCOPES) {
+  for (const scope of DEMO_CHART_SCOPES.filter((item) => item !== "gold-list")) {
     const categories = (await readEntries(resolve(chartsDirectory, scope)))
       .filter((entry) => entry.isDirectory())
       .map((entry) => entry.name)
       .sort();
     for (const category of categories) images.push(...await listCategory(scope, category));
   }
+
+  const members = (await readEntries(goldListDirectory))
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
+  for (const memberId of members) {
+    const categories = (await readEntries(resolve(goldListDirectory, memberId)))
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort();
+    for (const category of categories) images.push(...await listGoldListCategory(memberId, category));
+  }
   return images;
 };
 
 /** 只回傳實際列在資料夾中的檔案，參數不會被當成路徑使用 */
-export const get = async (scope: string, category: string, fileName: string): Promise<ChartImageFile | null> => {
+export const get = async (
+  scope: string,
+  category: string,
+  fileName: string,
+  memberId?: string,
+): Promise<ChartImageFile | null> => {
+  if (scope === "gold-list") {
+    if (!memberId) return null;
+    return (await listGoldListCategory(memberId, category)).find((image) => image.fileName === fileName) ?? null;
+  }
   if (!isDemoChartScope(scope)) return null;
   const categories = (await readEntries(resolve(chartsDirectory, scope))).filter((entry) => entry.isDirectory());
   if (!categories.some((entry) => entry.name === category)) return null;

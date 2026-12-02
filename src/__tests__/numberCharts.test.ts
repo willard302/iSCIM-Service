@@ -168,12 +168,27 @@ describe("demo chart templates", () => {
     const root = baseUrl.replace(/\/numbers$/, "");
     const listed = await (await fetch(root)).json();
     assert.ok(listed.result.some((chart: { url: string }) => chart.url === "/api/charts/today/five-elements/reci.png"));
+    assert.ok(listed.result.some((chart: { scope: string; memberId: string; url: string }) =>
+      chart.scope === "gold-list"
+      && chart.memberId === "demo-member-01"
+      && chart.url === "/api/charts/gold-list/demo-member-01/five-elements/reci.png"));
 
     for (const scope of ["today", "calculation", "demo-user-01"]) {
       const image = await fetch(`${root}/${scope}/five-elements/reci.png`);
       assert.equal(image.status, 200);
       assert.deepEqual(Buffer.from(await image.arrayBuffer()), await readTemplate(scope, "five-elements", "reci.png"));
     }
+    const goldListImage = await fetch(`${root}/gold-list/demo-member-01/five-elements/reci.png`);
+    assert.equal(goldListImage.status, 200);
+    assert.deepEqual(
+      Buffer.from(await goldListImage.arrayBuffer()),
+      await readTemplate("gold-list/demo-member-01", "five-elements", "reci.png"),
+    );
+    assert.equal((await fetch(`${root}/gold-list/unknown-member/five-elements/reci.png`)).status, 404);
+    assert.equal(
+      (await fetch(`${root}/gold-list/${encodeURIComponent("../..")}/src/app.ts`)).status,
+      404,
+    );
     assert.equal((await fetch(`${root}/self/five-elements/reci.png`)).status, 404);
     assert.equal((await fetch(`${root}/today/five-elements/missing.png`)).status, 404);
     assert.equal((await fetch(`${root}/today/..%2F..%2Fsrc/app.ts`)).status, 404);
