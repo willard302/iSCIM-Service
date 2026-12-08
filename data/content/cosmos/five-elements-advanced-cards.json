@@ -1,0 +1,128 @@
+[
+  {
+    "id": "eight_words",
+    "imageUrl": "/api/charts/five-elements/eight_words.jpg",
+    "description": {
+      "type": "text",
+      "contents": ["eight_words.description"]
+    }
+  },
+  {
+    "id": "tiengan",
+    "imageUrl": "/api/charts/five-elements/tiengan.jpg",
+    "description": {
+      "type": "text",
+      "contents": ["tiengan.description"]
+    }
+  },
+  {
+    "id": "ten_star",
+    "imageUrl": "/api/charts/five-elements/ten_star.jpg",
+    "description": {
+      "type": "text",
+      "contents": ["ten_star.description"]
+    }
+  },
+  {
+    "id": "aura",
+    "lockImage": "aura.jpg",
+    "imageUrl": "/api/charts/five-elements/aura.jpg",
+    "description": {
+      "type": "text",
+      "contents": ["aura.description"]
+    }
+  },
+  {
+    "id": "chakra_state",
+    "lockImage": "chakra_state.png",
+    "imageUrl": "/api/charts/five-elements/chakra_state.png",
+    "description": {
+      "type": "text",
+      "contents": ["chakra_state.description"]
+    }
+  },
+  {
+    "id": "big_transit_energy",
+    "lockImage": "big_transit_energy.png",
+    "imageUrl": "/api/charts/five-elements/big_transit_energy.png",
+    "fill": "#b0e0e6",
+    "description": {
+      "type": "text",
+      "contents": ["big_transit_energy.description"]
+    }
+  },
+  {
+    "id": "big_transit_activity",
+    "lockImage": "big_transit_activity.png",
+    "imageUrl": "/api/charts/five-elements/big_transit_activity.png",
+    "fill": "#b0e0e6",
+    "description": {
+      "type": "text",
+      "contents": ["big_transit_activity.description"]
+    }
+  },
+  {
+    "id": "organ",
+    "lockImage": "aura.jpg",
+    "imageUrl": "",
+    "description": {
+      "type": "text",
+      "contents": ["organ.description"]
+    }
+  },
+  {
+    "id": "energy_activity",
+    "lockImage": "energy_activity.png",
+    "imageUrl": "",
+    "description": {
+      "type": "text",
+      "contents": ["energy_activity.description"]
+    }
+  },
+  {
+    "id": "chakra_energy",
+    "lockImage": "chakra_energy.png",
+    "imageUrl": "/api/charts/five-elements/chakra_energy.png",
+    "description": {
+      "type": "text",
+      "contents": ["chakra_energy.description"]
+    }
+  },
+  {
+    "id": "meridian_energy",
+    "lockImage": "meridian_energy.png",
+    "imageUrl": "/api/charts/five-elements/meridian_energy.png",
+    "description": {
+      "type": "text",
+      "contents": ["meridian_energy.description"]
+    }
+  },
+  {
+    "id": "brain",
+    "lockImage": "five_elements_brain.jpg",
+    "imageUrl": "/api/charts/five-elements/five_elements_brain.jpg",
+    "description": {
+      "type": "text",
+      "contents": ["brain.description"]
+    }
+  },
+  {
+    "id": "reci",
+    "lockImage": "reci.png",
+    "imageUrl": "/api/charts/five-elements/reci.png",
+    "fill": "#b0e0e6",
+    "description": {
+      "type": "text",
+      "contents": ["reci.description"]
+    }
+  },
+  {
+    "id": "smb",
+    "lockImage": "smb.png",
+    "imageUrl": "/api/charts/five-elements/smb.png",
+    "description": {
+      "type": "text",
+      "contents": ["smb.description"]
+    }
+  }
+]

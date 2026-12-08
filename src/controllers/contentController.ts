@@ -7,7 +7,9 @@ import {
   getCityCoordinates,
   getCities,
   getDefaultMusic,
+  getFiveElementAdvancedCards,
   getMemberships,
+  getNumberAdvancedCards,
   getPointPacks,
   getRecommendedPlaylists,
   getStoreServices,
@@ -35,6 +37,14 @@ export const getDefaultMusicContent = async (_req: Request, res: Response) => {
 
 export const getPlaylistContent = async (_req: Request, res: Response) => {
   res.status(200).json(await getRecommendedPlaylists());
+};
+
+export const getNumberAdvancedCardContent = async (_req: Request, res: Response) => {
+  res.status(200).json(await getNumberAdvancedCards());
+};
+
+export const getFiveElementAdvancedCardContent = async (_req: Request, res: Response) => {
+  res.status(200).json(await getFiveElementAdvancedCards());
 };
 
 export const getCountryContent = async (_req: Request, res: Response) => {

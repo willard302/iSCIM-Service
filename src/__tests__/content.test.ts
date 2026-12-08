@@ -53,6 +53,18 @@ describe("public content API", () => {
     assert.deepEqual(Object.keys(playlists.body).sort(), ["custom", "fiveElements", "numbers"]);
   });
 
+  it("serves the advanced card catalogs", async () => {
+    const [numbers, fiveElements] = await Promise.all([
+      request("GET", "/cosmos/numbers/advanced-cards"),
+      request("GET", "/cosmos/five-elements/advanced-cards"),
+    ]);
+
+    assert.equal(numbers.status, 200);
+    assert.ok(numbers.body.some((card: { id: string }) => card.id === "crash_hesitation"));
+    assert.equal(fiveElements.status, 200);
+    assert.ok(fiveElements.body.some((card: { id: string }) => card.id === "eight_words"));
+  });
+
   it("serves country, city, and coordinate lookups", async () => {
     const countries = await request("GET", "/locations/countries");
     const cities = await request("POST", "/locations/cities", { country: "TW" });

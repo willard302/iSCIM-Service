@@ -1,6 +1,6 @@
 # iSCIM-Service
 
-圖表與公開內容服務。`/api/charts` 的讀取請求（GET）公開，使用者端可直接開啟網址；建立、修改、刪除請求（POST／PUT／DELETE）只供前端專案（tsm-static-2.0）的 server 呼叫，須帶 `X-Charts-Api-Key`（`CHARTS_API_KEY`）。`/api/content` 提供活動、商城、系統音樂、推薦清單與地點資料，皆為公開唯讀內容。
+圖表與公開內容服務。`/api/charts` 的讀取請求（GET）公開，使用者端可直接開啟網址；建立、修改、刪除請求（POST／PUT／DELETE）只供前端專案（tsm-static-2.0）的 server 呼叫，須帶 `X-Charts-Api-Key`（`CHARTS_API_KEY`）。`/api/content` 提供活動、商城、系統音樂、推薦清單、進階卡片目錄與地點資料，皆為公開唯讀內容。
 
 ```bash
 npm run dev    # 本機開發
@@ -87,6 +87,8 @@ storage/numbers/
 | `GET /api/content/store/services` | 無 | 服務目錄 |
 | `GET /api/content/music/default` | 無 | 依快慢分組的系統音樂 |
 | `GET /api/content/music/playlists` | 無 | Numbers、五行與預設個人清單 |
+| `GET /api/content/cosmos/numbers/advanced-cards` | 無 | 數字進階卡片目錄 |
+| `GET /api/content/cosmos/five-elements/advanced-cards` | 無 | 五行進階卡片目錄 |
 | `GET /api/content/locations/countries` | 無 | 國家選項 |
 | `POST /api/content/locations/cities` | `{ country }` | `{ cities }` |
 | `POST /api/content/locations/coordinates` | `{ country, city }` | 城市名稱與座標 |

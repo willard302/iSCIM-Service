@@ -5,7 +5,9 @@ import {
   getCoordinateContent,
   getCountryContent,
   getDefaultMusicContent,
+  getFiveElementAdvancedCardContent,
   getMembershipContent,
+  getNumberAdvancedCardContent,
   getPlaylistContent,
   getPointPackContent,
   getReverseCoordinateContent,
@@ -20,6 +22,8 @@ router.get("/store/point-packs", getPointPackContent);
 router.get("/store/services", getStoreServiceContent);
 router.get("/music/default", getDefaultMusicContent);
 router.get("/music/playlists", getPlaylistContent);
+router.get("/cosmos/numbers/advanced-cards", getNumberAdvancedCardContent);
+router.get("/cosmos/five-elements/advanced-cards", getFiveElementAdvancedCardContent);
 router.get("/locations/countries", getCountryContent);
 router.post("/locations/cities", getCityContent);
 router.post("/locations/coordinates", getCoordinateContent);

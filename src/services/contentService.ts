@@ -64,6 +64,9 @@ export const getRecommendedPlaylists = async () => ({
   custom: await readJson("playlist-custom.json"),
 });
 
+export const getNumberAdvancedCards = () => readJson("cosmos/numbers-advanced-cards.json");
+export const getFiveElementAdvancedCards = () => readJson("cosmos/five-elements-advanced-cards.json");
+
 export const getAllCountries = async () => (
   (await getCountries()).map(country => ({ value: country.code, label: country.name }))
 );

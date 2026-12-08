@@ -1,0 +1,111 @@
+[
+  {
+    "id": "crash_hesitation",
+    "lockImage": "crash_hesitation.png",
+    "imageUrl": "/api/charts/numbers/crash_hesitation.png",
+    "description": {
+      "type": "text",
+      "contents": ["crash_hesitation.description"]
+    },
+    "crashHesitation": {
+      "crashIndex": "high",
+      "hesitationIndex": "medium"
+    }
+  },
+  {
+    "id": "rationality_sensibility",
+    "lockImage": "rationality_sensibility.png",
+    "imageUrl": "/api/charts/numbers/rationality_sensibility.png",
+    "description": {
+      "type": "text",
+      "contents": ["rationality_sensibility.description"]
+    }
+  },
+  {
+    "id": "five_traits",
+    "lockImage": "five_traits.png",
+    "imageUrl": "/api/charts/numbers/five_traits.png",
+    "description": {
+      "type": "text",
+      "contents": [
+        "five_traits.description_1",
+        "five_traits.description_2",
+        "five_traits.description_3",
+        "five_traits.description_4",
+        "five_traits.description_5"
+      ]
+    }
+  },
+  {
+    "id": "body_mind_spirit",
+    "lockImage": "body_mind_spirit.png",
+    "imageUrl": "/api/charts/numbers/body_mind_spirit.png",
+    "description": {
+      "type": "text",
+      "contents": ["body_mind_spirit.description"]
+    }
+  },
+  {
+    "id": "odd_even",
+    "lockImage": "odd_even.png",
+    "imageUrl": "/api/charts/numbers/odd_even.png",
+    "description": {
+      "type": "text",
+      "contents": ["odd_even.description"]
+    }
+  },
+  {
+    "id": "innate_odd_even",
+    "lockImage": "odd_even.png",
+    "imageUrl": "/api/charts/numbers/innate_odd_even.png",
+    "description": {
+      "type": "text",
+      "contents": ["odd_even.description"]
+    }
+  },
+  {
+    "id": "acquired_odd_even",
+    "lockImage": "odd_even.png",
+    "imageUrl": "/api/charts/numbers/acquired_odd_even.png",
+    "description": {
+      "type": "text",
+      "contents": ["odd_even.description"]
+    }
+  },
+  {
+    "id": "seven_chakras",
+    "lockImage": "chakras.jpg",
+    "imageUrl": "/api/charts/numbers/seven_chakras.jpg",
+    "description": {
+      "type": "image",
+      "content": "seven_chakras_description.png"
+    }
+  },
+  {
+    "id": "ego_chakras",
+    "lockImage": "chakras.jpg",
+    "imageUrl": "/api/charts/numbers/ego_chakras.jpg",
+    "description": {
+      "type": "image",
+      "content": "ego_chakras_description.png"
+    }
+  },
+  {
+    "id": "self_chakras",
+    "lockImage": "chakras.jpg",
+    "imageUrl": "/api/charts/numbers/self_chakras.jpg",
+    "description": {
+      "type": "image",
+      "content": "self_chakras_description.png"
+    }
+  },
+  {
+    "id": "whole_chakras",
+    "lockImage": "chakras.jpg",
+    "imageUrl": "/api/charts/numbers/whole_chakras.jpg",
+    "description": {
+      "type": "image",
+      "content": "whole_chakras_description.png"
+    }
+  }
+]
