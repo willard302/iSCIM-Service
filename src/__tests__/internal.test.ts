@@ -126,12 +126,12 @@ describe("internal API for the frontend server", () => {
   });
 
   it("trusts the forwarded host and client IP only with the internal key", async () => {
-    const forwarded = { "X-Forwarded-Host": "evil.example", "X-Client-IP": "203.0.113.9", "X-Auth-Mode": "token" };
+    const forwarded = { "X-Frontend-Origin": "https://evil.example", "X-Client-IP": "203.0.113.9", "X-Auth-Mode": "token" };
     const { email } = await signUp();
 
     await request("POST", "/api/auth/password/forgot", { email }, forwarded);
     const [, untrusted] = await readMails(email);
-    assert.ok(untrusted && !untrusted.text.includes("evil.example"), "an untrusted X-Forwarded-Host must not be used for links");
+    assert.ok(untrusted && !untrusted.text.includes("evil.example"), "an untrusted X-Frontend-Origin must not be used for links");
 
     // 帶內部金鑰時，每個轉送的使用者 IP 各自計算頻率限制
     for (let index = 0; index < 10; index += 1) {

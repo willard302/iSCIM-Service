@@ -185,12 +185,18 @@ describe("OAuth sign-in", () => {
     assert.equal((await request("POST", "/api/auth/apple", { body: { intent: "other" } })).status, 400);
   });
 
-  it("builds the callback URL from the forwarded host only for internal requests", async () => {
-    const forwarded = await startNative("google", { "X-Forwarded-Host": "tsm.example", "X-Forwarded-Proto": "https", "X-Internal-Api-Key": INTERNAL_KEY });
+  it("builds the callback URL from X-Frontend-Origin only for internal requests", async () => {
+    // 部署平台的 proxy 可能把 X-Forwarded-Host 改成本服務的網域，不影響結果
+    const forwarded = await startNative("google", {
+      "X-Frontend-Origin": "https://tsm.example", "X-Forwarded-Host": "iscim.example", "X-Internal-Api-Key": INTERNAL_KEY,
+    });
     assert.equal(new URL(forwarded.redirectUrl).searchParams.get("redirect_uri"), "https://tsm.example/api/auth/callback");
 
-    const spoofed = await startNative("google", { "X-Forwarded-Host": "evil.example" });
+    const spoofed = await startNative("google", { "X-Frontend-Origin": "https://evil.example" });
     assert.notEqual(new URL(spoofed.redirectUrl).searchParams.get("redirect_uri"), "https://evil.example/api/auth/callback");
+
+    const invalid = await startNative("google", { "X-Frontend-Origin": "javascript:alert(1)", "X-Internal-Api-Key": INTERNAL_KEY });
+    assert.match(new URL(invalid.redirectUrl).searchParams.get("redirect_uri") ?? "", /^http:\/\/127\.0\.0\.1:\d+\/api\/auth\/callback$/);
   });
 
   it("signs in a new Google user on the app and reuses the account afterwards", async () => {

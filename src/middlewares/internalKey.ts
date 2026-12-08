@@ -6,7 +6,7 @@ const INTERNAL_KEY_HEADER = "x-internal-api-key";
 
 /**
  * 是否為前端專案（tsm-static-2.0）server 發出、帶正確共用金鑰（`INTERNAL_API_KEY`）的請求。
- * 只有這類請求才信任其轉送的使用者來源 IP（`X-Client-IP`）與網域（`X-Forwarded-Host`）。
+ * 只有這類請求才信任其轉送的使用者來源 IP（`X-Client-IP`）與網域（`X-Frontend-Origin`）。
  */
 export const isInternalRequest = (req: Request) => {
   const apiKey = process.env.INTERNAL_API_KEY;

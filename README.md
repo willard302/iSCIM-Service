@@ -127,7 +127,7 @@ CONTRACT_BASE_URL=http://localhost:3001 CONTRACT_MAIL_OUTBOX_DIR=/tmp/iscim-outb
 
 - 端點：`POST /api/auth/{google,apple}` 取得授權頁網址、`GET /api/auth/callback`（Google）、`POST /api/auth/apple/callback`（Apple，form_post）、`POST /api/auth/token/{google,apple}`（App 換 token）、`POST /api/user/social-links/:provider` 與 `/complete`（綁定）。流程與帳號對應規則見前端專案 `docs/ARCHITECTURE.md` 的「Google 登入」「Apple 登入」「社群帳號綁定」。
 - 需設定 `GOOGLE_CLIENT_ID`、`GOOGLE_CLIENT_SECRET`；`APPLE_CLIENT_ID`、`APPLE_TEAM_ID`、`APPLE_KEY_ID`、`APPLE_PRIVATE_KEY`。未設定時對應端點回 `501`。
-- 回呼網址取自請求網域：前端專案轉送時為前端網域（以帶內部金鑰的 `X-Forwarded-Host` 判斷），因此 Google Cloud Console 的「已授權的重新導向 URI」與 Apple Services ID 的 Return URLs 登記前端網域，例如 `https://tsm-static-2-0.onrender.com/api/auth/callback`、`.../api/auth/apple/callback`。
+- 回呼網址取自請求網域：前端專案轉送時為前端網域（以帶內部金鑰的 `X-Frontend-Origin` 判斷），因此 Google Cloud Console 的「已授權的重新導向 URI」與 Apple Services ID 的 Return URLs 登記前端網域，例如 `https://tsm-static-2-0.onrender.com/api/auth/callback`、`.../api/auth/apple/callback`。
 - `state` 與 verifier 以 `AUTH_SECRET` 簽成 10 分鐘有效的 JWT，不寫入資料庫；網頁版 verifier 存在 `google-oauth`／`apple-oauth` cookie。
 
 ## 內部 API `/api/internal`
@@ -140,4 +140,4 @@ CONTRACT_BASE_URL=http://localhost:3001 CONTRACT_MAIL_OUTBOX_DIR=/tmp/iscim-outb
 - `PUT /profiles/:id/avatar`（`{ avatar }`）：更新頭像網址（檔案仍存於前端專案）
 - `GET /users/:id`：與 `/api/auth/me` 相同形狀的 `User`
 
-帶正確金鑰的請求，`X-Client-IP`（限流的來源 IP）與 `X-Forwarded-Host`（信件連結網域）才會被採信；前端專案轉送 `/api/auth/*`、`/api/user` 時以此代入使用者的 IP 與網域。
+帶正確金鑰的請求，`X-Client-IP`（限流的來源 IP）與 `X-Frontend-Origin`（OAuth 回呼與信件連結的網域）才會被採信；前端專案轉送 `/api/auth/*`、`/api/user` 時以此代入使用者的 IP 與網域。
