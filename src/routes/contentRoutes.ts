@@ -1,0 +1,28 @@
+import { Router } from "express";
+import {
+  getActivityContent,
+  getCityContent,
+  getCoordinateContent,
+  getCountryContent,
+  getDefaultMusicContent,
+  getMembershipContent,
+  getPlaylistContent,
+  getPointPackContent,
+  getReverseCoordinateContent,
+  getStoreServiceContent,
+} from "../controllers/contentController.js";
+
+const router = Router();
+
+router.get("/activities", getActivityContent);
+router.get("/store/memberships", getMembershipContent);
+router.get("/store/point-packs", getPointPackContent);
+router.get("/store/services", getStoreServiceContent);
+router.get("/music/default", getDefaultMusicContent);
+router.get("/music/playlists", getPlaylistContent);
+router.get("/locations/countries", getCountryContent);
+router.post("/locations/cities", getCityContent);
+router.post("/locations/coordinates", getCoordinateContent);
+router.post("/locations/reverse", getReverseCoordinateContent);
+
+export default router;

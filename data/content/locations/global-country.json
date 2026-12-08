@@ -1,0 +1,987 @@
+[
+  {
+    "name": "Afghanistan",
+    "cn": "阿富汗",
+    "code": "AF"
+  },
+  {
+    "name": "Albania",
+    "cn": "阿尔巴尼亚",
+    "code": "AL"
+  },
+  {
+    "name": "Algeria",
+    "cn": "阿尔及利亚",
+    "code": "DZ"
+  },
+  {
+    "name": "Andorra",
+    "cn": "安道尔",
+    "code": "AD"
+  },
+  {
+    "name": "Angola",
+    "cn": "安哥拉",
+    "code": "AO"
+  },
+  {
+    "name": "Antigua And Barbuda",
+    "cn": "安提瓜和巴布达",
+    "code": "AG"
+  },
+  {
+    "name": "Argentina",
+    "cn": "阿根廷",
+    "code": "AR"
+  },
+  {
+    "name": "Armenia",
+    "cn": "亚美尼亚",
+    "code": "AM"
+  },
+  {
+    "name": "Australia",
+    "cn": "澳大利亚",
+    "code": "AU"
+  },
+  {
+    "name": "Austria",
+    "cn": "奥地利",
+    "code": "AT"
+  },
+  {
+    "name": "Azerbaijan",
+    "cn": "阿塞拜疆",
+    "code": "AZ"
+  },
+  {
+    "name": "Bahrain",
+    "cn": "巴林",
+    "code": "BH"
+  },
+  {
+    "name": "Bangladesh",
+    "cn": "孟加拉",
+    "code": "BD"
+  },
+  {
+    "name": "Barbados",
+    "cn": "巴巴多斯",
+    "code": "BB"
+  },
+  {
+    "name": "Belarus",
+    "cn": "白俄罗斯",
+    "code": "BY"
+  },
+  {
+    "name": "Belgium",
+    "cn": "比利时",
+    "code": "BE"
+  },
+  {
+    "name": "Belize",
+    "cn": "伯利兹",
+    "code": "BZ"
+  },
+  {
+    "name": "Benin",
+    "cn": "贝宁",
+    "code": "BJ"
+  },
+  {
+    "name": "Bermuda",
+    "cn": "百慕大",
+    "code": "BM"
+  },
+  {
+    "name": "Bhutan",
+    "cn": "不丹",
+    "code": "BT"
+  },
+  {
+    "name": "Bolivia",
+    "cn": "玻利维亚",
+    "code": "BO"
+  },
+  {
+    "name": "Bonaire, Sint Eustatius and Saba",
+    "cn": "博内尔岛、圣尤斯特歇斯和萨巴岛",
+    "code": "BQ"
+  },
+  {
+    "name": "Bosnia and Herzegovina",
+    "cn": "波斯尼亚和黑塞哥维那",
+    "code": "BA"
+  },
+  {
+    "name": "Botswana",
+    "cn": "博茨瓦纳",
+    "code": "BW"
+  },
+  {
+    "name": "Brazil",
+    "cn": "巴西",
+    "code": "BR"
+  },
+  {
+    "name": "Brunei",
+    "cn": "文莱",
+    "code": "BN"
+  },
+  {
+    "name": "Bulgaria",
+    "cn": "保加利亚",
+    "code": "BG"
+  },
+  {
+    "name": "Burkina Faso",
+    "cn": "布基纳法索",
+    "code": "BF"
+  },
+  {
+    "name": "Burundi",
+    "cn": "布隆迪",
+    "code": "BI"
+  },
+  {
+    "name": "Cambodia",
+    "cn": "柬埔寨",
+    "code": "KH"
+  },
+  {
+    "name": "Cameroon",
+    "cn": "喀麦隆",
+    "code": "CM"
+  },
+  {
+    "name": "Canada",
+    "cn": "加拿大",
+    "code": "CA"
+  },
+  {
+    "name": "Cape Verde",
+    "cn": "佛得角",
+    "code": "CV"
+  },
+  {
+    "name": "Central African Republic",
+    "cn": "中非",
+    "code": "CF"
+  },
+  {
+    "name": "Chad",
+    "cn": "乍得",
+    "code": "TD"
+  },
+  {
+    "name": "Chile",
+    "cn": "智利",
+    "code": "CL"
+  },
+  {
+    "name": "China",
+    "cn": "中国",
+    "code": "CN"
+  },
+  {
+    "name": "Colombia",
+    "cn": "哥伦比亚",
+    "code": "CO"
+  },
+  {
+    "name": "Comoros",
+    "cn": "科摩罗",
+    "code": "KM"
+  },
+  {
+    "name": "Congo",
+    "cn": "刚果",
+    "code": "CG"
+  },
+  {
+    "name": "Costa Rica",
+    "cn": "哥斯达黎加",
+    "code": "CR"
+  },
+  {
+    "name": "Cote D'Ivoire (Ivory Coast)",
+    "cn": "科特迪瓦",
+    "code": "CI"
+  },
+  {
+    "name": "Croatia",
+    "cn": "克罗地亚",
+    "code": "HR"
+  },
+  {
+    "name": "Cuba",
+    "cn": "古巴",
+    "code": "CU"
+  },
+  {
+    "name": "Cyprus",
+    "cn": "塞浦路斯",
+    "code": "CY"
+  },
+  {
+    "name": "Czech Republic",
+    "cn": "捷克",
+    "code": "CZ"
+  },
+  {
+    "name": "Democratic Republic of the Congo",
+    "cn": "刚果（金）",
+    "code": "CD"
+  },
+  {
+    "name": "Denmark",
+    "cn": "丹麦",
+    "code": "DK"
+  },
+  {
+    "name": "Djibouti",
+    "cn": "吉布提",
+    "code": "DJ"
+  },
+  {
+    "name": "Dominica",
+    "cn": "多米尼加",
+    "code": "DM"
+  },
+  {
+    "name": "Dominican Republic",
+    "cn": "多明尼加共和国",
+    "code": "DO"
+  },
+  {
+    "name": "East Timor",
+    "cn": "东帝汶",
+    "code": "TL"
+  },
+  {
+    "name": "Ecuador",
+    "cn": "厄瓜多尔",
+    "code": "EC"
+  },
+  {
+    "name": "Egypt",
+    "cn": "埃及",
+    "code": "EG"
+  },
+  {
+    "name": "El Salvador",
+    "cn": "萨尔瓦多",
+    "code": "SV"
+  },
+  {
+    "name": "Equatorial Guinea",
+    "cn": "赤道几内亚",
+    "code": "GQ"
+  },
+  {
+    "name": "Eritrea",
+    "cn": "厄立特里亚",
+    "code": "ER"
+  },
+  {
+    "name": "Estonia",
+    "cn": "爱沙尼亚",
+    "code": "EE"
+  },
+  {
+    "name": "Ethiopia",
+    "cn": "埃塞俄比亚",
+    "code": "ET"
+  },
+  {
+    "name": "Fiji Islands",
+    "cn": "斐济",
+    "code": "FJ"
+  },
+  {
+    "name": "Finland",
+    "cn": "芬兰",
+    "code": "FI"
+  },
+  {
+    "name": "France",
+    "cn": "法国",
+    "code": "FR"
+  },
+  {
+    "name": "Gabon",
+    "cn": "加蓬",
+    "code": "GA"
+  },
+  {
+    "name": "Gambia The",
+    "cn": "冈比亚",
+    "code": "GM"
+  },
+  {
+    "name": "Georgia",
+    "cn": "格鲁吉亚",
+    "code": "GE"
+  },
+  {
+    "name": "Germany",
+    "cn": "德国",
+    "code": "DE"
+  },
+  {
+    "name": "Ghana",
+    "cn": "加纳",
+    "code": "GH"
+  },
+  {
+    "name": "Greece",
+    "cn": "希腊",
+    "code": "GR"
+  },
+  {
+    "name": "Grenada",
+    "cn": "格林纳达",
+    "code": "GD"
+  },
+  {
+    "name": "Guatemala",
+    "cn": "危地马拉",
+    "code": "GT"
+  },
+  {
+    "name": "Guinea",
+    "cn": "几内亚",
+    "code": "GN"
+  },
+  {
+    "name": "Guinea-Bissau",
+    "cn": "几内亚比绍",
+    "code": "GW"
+  },
+  {
+    "name": "Guyana",
+    "cn": "圭亚那",
+    "code": "GY"
+  },
+  {
+    "name": "Haiti",
+    "cn": "海地",
+    "code": "HT"
+  },
+  {
+    "name": "Honduras",
+    "cn": "洪都拉斯",
+    "code": "HN"
+  },
+  {
+    "name": "Hong Kong S.A.R.",
+    "cn": "中国香港",
+    "code": "HK"
+  },
+  {
+    "name": "Hungary",
+    "cn": "匈牙利",
+    "code": "HU"
+  },
+  {
+    "name": "Iceland",
+    "cn": "冰岛",
+    "code": "IS"
+  },
+  {
+    "name": "India",
+    "cn": "印度",
+    "code": "IN"
+  },
+  {
+    "name": "Indonesia",
+    "cn": "印度尼西亚",
+    "code": "ID"
+  },
+  {
+    "name": "Iran",
+    "cn": "伊朗",
+    "code": "IR"
+  },
+  {
+    "name": "Iraq",
+    "cn": "伊拉克",
+    "code": "IQ"
+  },
+  {
+    "name": "Ireland",
+    "cn": "爱尔兰",
+    "code": "IE"
+  },
+  {
+    "name": "Israel",
+    "cn": "以色列",
+    "code": "IL"
+  },
+  {
+    "name": "Italy",
+    "cn": "意大利",
+    "code": "IT"
+  },
+  {
+    "name": "Jamaica",
+    "cn": "牙买加",
+    "code": "JM"
+  },
+  {
+    "name": "Japan",
+    "cn": "日本",
+    "code": "JP"
+  },
+  {
+    "name": "Jordan",
+    "cn": "约旦",
+    "code": "JO"
+  },
+  {
+    "name": "Kazakhstan",
+    "cn": "哈萨克斯坦",
+    "code": "KZ"
+  },
+  {
+    "name": "Kenya",
+    "cn": "肯尼亚",
+    "code": "KE"
+  },
+  {
+    "name": "Kiribati",
+    "cn": "基里巴斯",
+    "code": "KI"
+  },
+  {
+    "name": "Kuwait",
+    "cn": "科威特",
+    "code": "KW"
+  },
+  {
+    "name": "Kyrgyzstan",
+    "cn": "吉尔吉斯斯坦",
+    "code": "KG"
+  },
+  {
+    "name": "Laos",
+    "cn": "寮人民民主共和国",
+    "code": "LA"
+  },
+  {
+    "name": "Latvia",
+    "cn": "拉脱维亚",
+    "code": "LV"
+  },
+  {
+    "name": "Lebanon",
+    "cn": "黎巴嫩",
+    "code": "LB"
+  },
+  {
+    "name": "Lesotho",
+    "cn": "莱索托",
+    "code": "LS"
+  },
+  {
+    "name": "Liberia",
+    "cn": "利比里亚",
+    "code": "LR"
+  },
+  {
+    "name": "Libya",
+    "cn": "利比亚",
+    "code": "LY"
+  },
+  {
+    "name": "Liechtenstein",
+    "cn": "列支敦士登",
+    "code": "LI"
+  },
+  {
+    "name": "Lithuania",
+    "cn": "立陶宛",
+    "code": "LT"
+  },
+  {
+    "name": "Luxembourg",
+    "cn": "卢森堡",
+    "code": "LU"
+  },
+  {
+    "name": "Madagascar",
+    "cn": "马达加斯加",
+    "code": "MG"
+  },
+  {
+    "name": "Malawi",
+    "cn": "马拉维",
+    "code": "MW"
+  },
+  {
+    "name": "Malaysia",
+    "cn": "马来西亚",
+    "code": "MY"
+  },
+  {
+    "name": "Maldives",
+    "cn": "马尔代夫",
+    "code": "MV"
+  },
+  {
+    "name": "Mali",
+    "cn": "马里",
+    "code": "ML"
+  },
+  {
+    "name": "Malta",
+    "cn": "马耳他",
+    "code": "MT"
+  },
+  {
+    "name": "Mauritania",
+    "cn": "毛里塔尼亚",
+    "code": "MR"
+  },
+  {
+    "name": "Mauritius",
+    "cn": "毛里求斯",
+    "code": "MU"
+  },
+  {
+    "name": "Mexico",
+    "cn": "墨西哥",
+    "code": "MX"
+  },
+  {
+    "name": "Micronesia",
+    "cn": "密克罗尼西亚",
+    "code": "FM"
+  },
+  {
+    "name": "Moldova",
+    "cn": "摩尔多瓦",
+    "code": "MD"
+  },
+  {
+    "name": "Mongolia",
+    "cn": "蒙古",
+    "code": "MN"
+  },
+  {
+    "name": "Montenegro",
+    "cn": "黑山",
+    "code": "ME"
+  },
+  {
+    "name": "Morocco",
+    "cn": "摩洛哥",
+    "code": "MA"
+  },
+  {
+    "name": "Mozambique",
+    "cn": "莫桑比克",
+    "code": "MZ"
+  },
+  {
+    "name": "Myanmar",
+    "cn": "缅甸",
+    "code": "MM"
+  },
+  {
+    "name": "Namibia",
+    "cn": "纳米比亚",
+    "code": "NA"
+  },
+  {
+    "name": "Nauru",
+    "cn": "瑙鲁",
+    "code": "NR"
+  },
+  {
+    "name": "Nepal",
+    "cn": "尼泊尔",
+    "code": "NP"
+  },
+  {
+    "name": "Netherlands",
+    "cn": "荷兰",
+    "code": "NL"
+  },
+  {
+    "name": "New Zealand",
+    "cn": "新西兰",
+    "code": "NZ"
+  },
+  {
+    "name": "Nicaragua",
+    "cn": "尼加拉瓜",
+    "code": "NI"
+  },
+  {
+    "name": "Niger",
+    "cn": "尼日尔",
+    "code": "NE"
+  },
+  {
+    "name": "Nigeria",
+    "cn": "尼日利亚",
+    "code": "NG"
+  },
+  {
+    "name": "North Korea",
+    "cn": "朝鲜",
+    "code": "KP"
+  },
+  {
+    "name": "North Macedonia",
+    "cn": "北馬其頓",
+    "code": "MK"
+  },
+  {
+    "name": "Norway",
+    "cn": "挪威",
+    "code": "NO"
+  },
+  {
+    "name": "Oman",
+    "cn": "阿曼",
+    "code": "OM"
+  },
+  {
+    "name": "Pakistan",
+    "cn": "巴基斯坦",
+    "code": "PK"
+  },
+  {
+    "name": "Palau",
+    "cn": "帕劳",
+    "code": "PW"
+  },
+  {
+    "name": "Panama",
+    "cn": "巴拿马",
+    "code": "PA"
+  },
+  {
+    "name": "Papua new Guinea",
+    "cn": "巴布亚新几内亚",
+    "code": "PG"
+  },
+  {
+    "name": "Paraguay",
+    "cn": "巴拉圭",
+    "code": "PY"
+  },
+  {
+    "name": "Peru",
+    "cn": "秘鲁",
+    "code": "PE"
+  },
+  {
+    "name": "Philippines",
+    "cn": "菲律宾",
+    "code": "PH"
+  },
+  {
+    "name": "Poland",
+    "cn": "波兰",
+    "code": "PL"
+  },
+  {
+    "name": "Portugal",
+    "cn": "葡萄牙",
+    "code": "PT"
+  },
+  {
+    "name": "Puerto Rico",
+    "cn": "波多黎各",
+    "code": "PR"
+  },
+  {
+    "name": "Qatar",
+    "cn": "卡塔尔",
+    "code": "QA"
+  },
+  {
+    "name": "Romania",
+    "cn": "罗马尼亚",
+    "code": "RO"
+  },
+  {
+    "name": "Russia",
+    "cn": "俄罗斯联邦",
+    "code": "RU"
+  },
+  {
+    "name": "Rwanda",
+    "cn": "卢旺达",
+    "code": "RW"
+  },
+  {
+    "name": "Saint Kitts And Nevis",
+    "cn": "圣基茨和尼维斯",
+    "code": "KN"
+  },
+  {
+    "name": "Saint Lucia",
+    "cn": "圣卢西亚",
+    "code": "LC"
+  },
+  {
+    "name": "Saint Vincent And The Grenadines",
+    "cn": "圣文森特和格林纳丁斯",
+    "code": "VC"
+  },
+  {
+    "name": "Samoa",
+    "cn": "萨摩亚",
+    "code": "WS"
+  },
+  {
+    "name": "San Marino",
+    "cn": "圣马力诺",
+    "code": "SM"
+  },
+  {
+    "name": "Sao Tome and Principe",
+    "cn": "圣多美和普林西比",
+    "code": "ST"
+  },
+  {
+    "name": "Saudi Arabia",
+    "cn": "沙特阿拉伯",
+    "code": "SA"
+  },
+  {
+    "name": "Senegal",
+    "cn": "塞内加尔",
+    "code": "SN"
+  },
+  {
+    "name": "Serbia",
+    "cn": "塞尔维亚",
+    "code": "RS"
+  },
+  {
+    "name": "Seychelles",
+    "cn": "塞舌尔",
+    "code": "SC"
+  },
+  {
+    "name": "Sierra Leone",
+    "cn": "塞拉利昂",
+    "code": "SL"
+  },
+  {
+    "name": "Singapore",
+    "cn": "新加坡",
+    "code": "SG"
+  },
+  {
+    "name": "Slovakia",
+    "cn": "斯洛伐克",
+    "code": "SK"
+  },
+  {
+    "name": "Slovenia",
+    "cn": "斯洛文尼亚",
+    "code": "SI"
+  },
+  {
+    "name": "Solomon Islands",
+    "cn": "所罗门群岛",
+    "code": "SB"
+  },
+  {
+    "name": "Somalia",
+    "cn": "索马里",
+    "code": "SO"
+  },
+  {
+    "name": "South Africa",
+    "cn": "南非",
+    "code": "ZA"
+  },
+  {
+    "name": "South Korea",
+    "cn": "韩国",
+    "code": "KR"
+  },
+  {
+    "name": "South Sudan",
+    "cn": "南苏丹",
+    "code": "SS"
+  },
+  {
+    "name": "Spain",
+    "cn": "西班牙",
+    "code": "ES"
+  },
+  {
+    "name": "Sri Lanka",
+    "cn": "斯里兰卡",
+    "code": "LK"
+  },
+  {
+    "name": "Sudan",
+    "cn": "苏丹",
+    "code": "SD"
+  },
+  {
+    "name": "Suriname",
+    "cn": "苏里南",
+    "code": "SR"
+  },
+  {
+    "name": "Swaziland",
+    "cn": "斯威士兰",
+    "code": "SZ"
+  },
+  {
+    "name": "Sweden",
+    "cn": "瑞典",
+    "code": "SE"
+  },
+  {
+    "name": "Switzerland",
+    "cn": "瑞士",
+    "code": "CH"
+  },
+  {
+    "name": "Syria",
+    "cn": "叙利亚",
+    "code": "SY"
+  },
+  {
+    "name": "Taiwan",
+    "cn": "中国台湾",
+    "code": "TW"
+  },
+  {
+    "name": "Tajikistan",
+    "cn": "塔吉克斯坦",
+    "code": "TJ"
+  },
+  {
+    "name": "Tanzania",
+    "cn": "坦桑尼亚",
+    "code": "TZ"
+  },
+  {
+    "name": "Thailand",
+    "cn": "泰国",
+    "code": "TH"
+  },
+  {
+    "name": "The Bahamas",
+    "cn": "巴哈马",
+    "code": "BS"
+  },
+  {
+    "name": "Togo",
+    "cn": "多哥",
+    "code": "TG"
+  },
+  {
+    "name": "Tonga",
+    "cn": "汤加",
+    "code": "TO"
+  },
+  {
+    "name": "Trinidad And Tobago",
+    "cn": "特立尼达和多巴哥",
+    "code": "TT"
+  },
+  {
+    "name": "Tunisia",
+    "cn": "突尼斯",
+    "code": "TN"
+  },
+  {
+    "name": "Turkey",
+    "cn": "土耳其",
+    "code": "TR"
+  },
+  {
+    "name": "Turkmenistan",
+    "cn": "土库曼斯坦",
+    "code": "TM"
+  },
+  {
+    "name": "Tuvalu",
+    "cn": "图瓦卢",
+    "code": "TV"
+  },
+  {
+    "name": "Uganda",
+    "cn": "乌干达",
+    "code": "UG"
+  },
+  {
+    "name": "Ukraine",
+    "cn": "乌克兰",
+    "code": "UA"
+  },
+  {
+    "name": "United Arab Emirates",
+    "cn": "阿拉伯联合酋长国",
+    "code": "AE"
+  },
+  {
+    "name": "United Kingdom",
+    "cn": "英国",
+    "code": "GB"
+  },
+  {
+    "name": "United States",
+    "cn": "美国",
+    "code": "US"
+  },
+  {
+    "name": "Uruguay",
+    "cn": "乌拉圭",
+    "code": "UY"
+  },
+  {
+    "name": "Uzbekistan",
+    "cn": "乌兹别克斯坦",
+    "code": "UZ"
+  },
+  {
+    "name": "Vanuatu",
+    "cn": "瓦努阿图",
+    "code": "VU"
+  },
+  {
+    "name": "Venezuela",
+    "cn": "委内瑞拉",
+    "code": "VE"
+  },
+  {
+    "name": "Vietnam",
+    "cn": "越南",
+    "code": "VN"
+  },
+  {
+    "name": "Virgin Islands (US)",
+    "cn": "维尔京群岛（美国）",
+    "code": "VI"
+  },
+  {
+    "name": "Yemen",
+    "cn": "也门",
+    "code": "YE"
+  },
+  {
+    "name": "Zambia",
+    "cn": "赞比亚",
+    "code": "ZM"
+  },
+  {
+    "name": "Zimbabwe",
+    "cn": "津巴布韦",
+    "code": "ZW"
+  }
+]

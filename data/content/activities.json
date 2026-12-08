@@ -1,0 +1,43 @@
+{
+  "featuredMain": {
+    "date": "2026.05.01",
+    "startDate": "2026-05-01",
+    "endDate": "2026-06-30",
+    "link": "/store/membership",
+    "image": "/assets/images/activity/featured-main.webp"
+  },
+  "featuredSide": [
+    {
+      "date": "2026.06.10",
+      "startDate": "2026-06-10",
+      "endDate": "2026-07-10",
+      "link": "/activity/ifunny",
+      "image": "/assets/images/activity/featured-side.webp"
+    },
+    {
+      "date": "2026.04.01",
+      "startDate": "2026-04-01",
+      "endDate": "2026-04-30",
+      "link": "/dashboard",
+      "image": "/assets/images/activity/feed-a.webp"
+    }
+  ],
+  "feed": [
+    {
+      "id": 1,
+      "date": "2026.05.20",
+      "startDate": "2026-05-20",
+      "endDate": "2026-06-20",
+      "link": "/store/services",
+      "image": "/assets/images/activity/feed-b.webp"
+    },
+    {
+      "id": 2,
+      "date": "2026.03.10",
+      "startDate": "2026-03-10",
+      "endDate": "2026-04-10",
+      "link": "/music-therapy",
+      "image": "/assets/images/activity/feed-a.webp"
+    }
+  ]
+}

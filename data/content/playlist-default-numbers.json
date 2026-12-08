@@ -1,0 +1,187 @@
+[
+  {
+    "id": "numbers_sleep_waking_30",
+    "title": "Sleep 30min and Waking",
+    "intro": "Sleep 30min and Waking Numbers",
+    "content": [
+      {
+        "id": "numbers_sleep_waking_30_01",
+        "title": "Slow Relaxed Theta",
+        "src": "/api/assets/music_default/Relaxed%20Theta.mp3"
+      },
+      {
+        "id": "numbers_sleep_waking_30_02",
+        "title": "Slow Relaxed H-Delta",
+        "src": "/api/assets/music_default/Relaxed%20H-Delta.mp3"
+      },
+      {
+        "id": "numbers_sleep_waking_30_03",
+        "title": "Slow Relaxed L-Delta",
+        "src": "/api/assets/music_default/Relaxed%20L-Delta.mp3"
+      },
+      {
+        "id": "numbers_sleep_waking_30_04",
+        "title": "Slow Relaxed H-Delta",
+        "src": "/api/assets/music_default/Relaxed%20H-Delta.mp3"
+      },
+      {
+        "id": "numbers_sleep_waking_30_05",
+        "title": "Slow Relaxed L-Delta",
+        "src": "/api/assets/music_default/Relaxed%20L-Delta.mp3"
+      },
+      {
+        "id": "numbers_sleep_waking_30_06",
+        "title": "Slow Relaxed H-Delta",
+        "src": "/api/assets/music_default/Relaxed%20H-Delta.mp3"
+      },
+      {
+        "id": "numbers_sleep_waking_30_07",
+        "title": "Medium Focused Alpha",
+        "src": "/api/assets/music_default/Focused%20Alpha.mp3"
+      },
+      {
+        "id": "numbers_sleep_waking_30_08",
+        "title": "Fast Focused Beta",
+        "src": "/api/assets/music_default/Focused%20Beta.mp3"
+      }
+    ],
+    "chakra": [2, 4, 6, 8, 9]
+  },
+  {
+    "id": "numbers_sleep_cycle_90",
+    "title": "90min Sleep Cycle",
+    "intro": "90min Sleep Cycle",
+    "content": [
+      {
+        "id": "numbers_sleep_cycle_90_01",
+        "title": "Relaxed Theta",
+        "src": "/api/assets/music_default/Relaxed%20Theta.mp3"
+      },
+      {
+        "id": "numbers_sleep_cycle_90_02",
+        "title": "Relaxed H-Delta",
+        "src": "/api/assets/music_default/Relaxed%20H-Delta.mp3"
+      },
+      {
+        "id": "numbers_sleep_cycle_90_03",
+        "title": "Relaxed L-Delta",
+        "src": "/api/assets/music_default/Relaxed%20L-Delta.mp3"
+      },
+      {
+        "id": "numbers_sleep_cycle_90_04",
+        "title": "Relaxed H-Delta",
+        "src": "/api/assets/music_default/Relaxed%20H-Delta.mp3"
+      },
+      {
+        "id": "numbers_sleep_cycle_90_05",
+        "title": "Relaxed L-Delta",
+        "src": "/api/assets/music_default/Relaxed%20L-Delta.mp3"
+      },
+      {
+        "id": "numbers_sleep_cycle_90_06",
+        "title": "Relaxed H-Delta",
+        "src": "/api/assets/music_default/Relaxed%20H-Delta.mp3"
+      },
+      {
+        "id": "numbers_sleep_cycle_90_07",
+        "title": "Relaxed L-Delta",
+        "src": "/api/assets/music_default/Relaxed%20L-Delta.mp3"
+      },
+      {
+        "id": "numbers_sleep_cycle_90_08",
+        "title": "Relaxed H-Delta",
+        "src": "/api/assets/music_default/Relaxed%20H-Delta.mp3"
+      },
+      {
+        "id": "numbers_sleep_cycle_90_09",
+        "title": "Relaxed L-Delta",
+        "src": "/api/assets/music_default/Relaxed%20L-Delta.mp3"
+      },
+      {
+        "id": "numbers_sleep_cycle_90_10",
+        "title": "Relaxed H-Delta",
+        "src": "/api/assets/music_default/Relaxed%20H-Delta.mp3"
+      },
+      {
+        "id": "numbers_sleep_cycle_90_11",
+        "title": "Relaxed L-Delta",
+        "src": "/api/assets/music_default/Relaxed%20L-Delta.mp3"
+      },
+      {
+        "id": "numbers_sleep_cycle_90_12",
+        "title": "Relaxed H-Delta",
+        "src": "/api/assets/music_default/Relaxed%20H-Delta.mp3"
+      },
+      {
+        "id": "numbers_sleep_cycle_90_13",
+        "title": "Relaxed Theta",
+        "src": "/api/assets/music_default/Relaxed%20Theta.mp3"
+      }
+    ],
+    "chakra":[1, 3, 5, 6, 7, 9]
+  },
+  {
+    "id": "numbers_relax_learning",
+    "title": "Relax Learning",
+    "intro": "Relax Learning",
+    "content": [
+      {
+        "id": "numbers_relax_learning_01",
+        "title": "Relaxed L-Delta",
+        "src": "/api/assets/music_default/Relaxed%20L-Delta.mp3"
+      },
+      {
+        "id": "numbers_relax_learning_02",
+        "title": "Relaxed H-Delta",
+        "src": "/api/assets/music_default/Relaxed%20H-Delta.mp3"
+      }
+    ],
+    "chakra":[1, 3, 5, 6]
+  },
+  {
+    "id": "numbers_relax_working",
+    "title": "Relax Working",
+    "intro": "Relax Working",
+    "content": [
+      {
+        "id": "numbers_relax_working_01",
+        "title": "Relaxed L-Delta",
+        "src": "/api/assets/music_default/Relaxed%20L-Delta.mp3"
+      },
+      {
+        "id": "numbers_relax_working_02",
+        "title": "Relaxed H-Delta",
+        "src": "/api/assets/music_default/Relaxed%20H-Delta.mp3"
+      },
+      {
+        "id": "numbers_relax_working_03",
+        "title": "Relaxed H-Delta",
+        "src": "/api/assets/music_default/Relaxed%20H-Delta.mp3"
+      }
+    ],
+    "chakra":[1, 2, 8, 4, 5, 6]
+  },
+  {
+    "id": "numbers_focus_working_learning",
+    "title": "Focus Working & Learning",
+    "intro": "Focus Working & Learning",
+    "content": [
+      {
+        "id": "numbers_focus_working_learning_01",
+        "title": "Relaxed H-Delta",
+        "src": "/api/assets/music_default/Relaxed%20H-Delta.mp3"
+      },
+      {
+        "id": "numbers_focus_working_learning_02",
+        "title": "Relaxed L-Delta",
+        "src": "/api/assets/music_default/Relaxed%20L-Delta.mp3"
+      },
+      {
+        "id": "numbers_focus_working_learning_03",
+        "title": "Relaxed H-Delta",
+        "src": "/api/assets/music_default/Relaxed%20H-Delta.mp3"
+      }
+    ],
+    "chakra":[3, 4, 6, 7, 9]
+  }
+]

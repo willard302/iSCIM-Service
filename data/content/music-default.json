@@ -1,0 +1,188 @@
+{
+  "fast": [
+    {
+      "id": "fast_relaxed_beta",
+      "title": "Fast Relaxed Beta",
+      "intro": "Relaxed working state (e.g.,regular work)",
+      "src": "/api/assets/music_default/Relaxed%20Beta.mp3"
+    },
+    {
+      "id": "fast_relaxed_alpha",
+      "title": "Fast Relaxed Alpha",
+      "intro": "Relaxed state of rest (e.g.,taking a break, spacing out, vegging out)",
+      "src": "/api/assets/music_default/Relaxed%20Alpha.mp3"
+    },
+    {
+      "id": "fast_relaxed_theta",
+      "title": "Fast Relaxed Theta",
+      "intro": "Relaxed light sleep (e.g., meditation, light sleep, half-sleep)",
+      "src": "/api/assets/music_default/Relaxed%20Theta.mp3"
+    },
+    {
+      "id": "fast_relaxed_h_delta",
+      "title": "Fast Relaxed H-Delta",
+      "intro": "Relaxed deep sleep (e.g., sleeping like a rock, be dead to the world)",
+      "src": "/api/assets/music_default/Relaxed%20H-Delta.mp3"
+    },
+    {
+      "id": "fast_relaxed_l_delta",
+      "title": "Fast Relaxed L-Delta",
+      "intro": "Relaxed deep sleep (brain waves with extremely low frequency)",
+      "src": "/api/assets/music_default/Relaxed%20L-Delta.mp3"
+    },
+    {
+      "id": "fast_focused_beta",
+      "title": "Fast Focused Beta",
+      "intro": "Concentrated working state (e.g., catching upon the report, taking an exam, in a confrontational competition)",
+      "src": "/api/assets/music_default/Focused%20Beta.mp3"
+    },
+    {
+      "id": "fast_focused_alpha",
+      "title": "Fast Focused Alpha",
+      "intro": "Concentrated leisure state (e.g., playing mobile games or recreational games, shopping)",
+      "src": "/api/assets/music_default/Focused%20Alpha.mp3"
+    },
+    {
+      "id": "fast_focused_theta",
+      "title": "Fast Focused Theta",
+      "intro": "A shallow state of meditation (e.g., shallow concentration, focus while meditating)",
+      "src": "/api/assets/music_default/Focused%20Theta.mp3"
+    },
+    {
+      "id": "fast_focused_h_delta",
+      "title": "Fast Focused H-Delta",
+      "intro": "Deep meditation state (e.g., very deep meditation, into another time and space while meditating)",
+      "src": "/api/assets/music_default/Focused%20H-Delta.mp3"
+    },
+    {
+      "id": "fast_focused_l_delta",
+      "title": "Fast Focused L-Delta",
+      "intro": "Deep meditation state (brain waves with extremely low frequency)",
+      "src": "/api/assets/music_default/Focused%20L-Delta.mp3"
+    }
+  ],
+  "medium": [
+    {
+      "id": "medium_relaxed_beta",
+      "title": "Medium Relaxed Beta",
+      "intro": "Relaxed working state (e.g.,regular work)",
+      "src": "/api/assets/music_default/Relaxed%20Beta.mp3"
+    },
+    {
+      "id": "medium_relaxed_alpha",
+      "title": "Medium Relaxed Alpha",
+      "intro": "Relaxed state of rest (e.g.,taking a break, spacing out, vegging out)",
+      "src": "/api/assets/music_default/Relaxed%20Alpha.mp3"
+    },
+    {
+      "id": "medium_relaxed_Theta",
+      "title": "Medium Relaxed Theta",
+      "intro": "Relaxed light sleep (e.g., meditation, light sleep, half-sleep)",
+      "src": "/api/assets/music_default/Relaxed%20Theta.mp3"
+    },
+    {
+      "id": "medium_relaxed_H-Delta",
+      "title": "Medium Relaxed H-Delta",
+      "intro": "Relaxed deep sleep (e.g., sleeping like a rock, be dead to the world)",
+      "src": "/api/assets/music_default/Relaxed%20H-Delta.mp3"
+    },
+    {
+      "id": "medium_relaxed_L-Delta",
+      "title": "Medium Relaxed L-Delta",
+      "intro": "Relaxed deep sleep (brain waves with extremely low frequency)",
+      "src": "/api/assets/music_default/Relaxed%20L-Delta.mp3"
+    },
+    {
+      "id": "medium_focused-beta",
+      "title": "Medium Focused Beta",
+      "intro": "Concentrated working state (e.g., catching upon the report, taking an exam, in a confrontational competition)",
+      "src": "/api/assets/music_default/Focused%20Beta.mp3"
+    },
+    {
+      "id": "medium_focused_alpha",
+      "title": "Medium Focused Alpha",
+      "intro": "Concentrated leisure state (e.g., playing mobile games or recreational games, shopping)",
+      "src": "/api/assets/music_default/Focused%20Beta.mp3"
+    },
+    {
+      "id": "medium_focused_theta",
+      "title": "Medium Focused Theta",
+      "intro": "A shallow state of meditation (e.g., shallow concentration, focus while meditating)",
+      "src": "/api/assets/music_default/Focused%20Theta.mp3"
+    },
+    {
+      "id": "medium_focused_h_delta",
+      "title": "Medium Focused H-Delta",
+      "intro": "Deep meditation state (e.g., very deep meditation, into another time and space while meditating)",
+      "src": "/api/assets/music_default/Focused%20H-Delta.mp3"
+    },
+    {
+      "id": "medium_focused_l_delta",
+      "title": "Medium Focused L-Delta",
+      "intro": "Deep meditation state (brain waves with extremely low frequency)",
+      "src": "/api/assets/music_default/Focused%20L-Delta.mp3"
+    }
+  ],
+  "slow": [
+    {
+      "id": "slow_relaxed_beta",
+      "title": "Slow Relaxed Beta",
+      "intro": "Relaxed working state (e.g.,regular work)",
+      "src": "/api/assets/music_default/Relaxed%20Beta.mp3"
+    },
+    {
+      "id": "slow_relaxed_alpha",
+      "title": "Slow Relaxed Alpha",
+      "intro": "Relaxed state of rest (e.g.,taking a break, spacing out, vegging out)",
+      "src": "/api/assets/music_default/Relaxed%20Alpha.mp3"
+    },
+    {
+      "id": "slow_relaxed_Theta",
+      "title": "Slow Relaxed Theta",
+      "intro": "Relaxed light sleep (e.g., meditation, light sleep, half-sleep)",
+      "src": "/api/assets/music_default/Relaxed%20Theta.mp3"
+    },
+    {
+      "id": "slow_relaxed_H-Delta",
+      "title": "Slow Relaxed H-Delta",
+      "intro": "Relaxed deep sleep (e.g., sleeping like a rock, be dead to the world)",
+      "src": "/api/assets/music_default/Relaxed%20H-Delta.mp3"
+    },
+    {
+      "id": "slow_relaxed_L-Delta",
+      "title": "Slow Relaxed L-Delta",
+      "intro": "Relaxed deep sleep (brain waves with extremely low frequency)",
+      "src": "/api/assets/music_default/Relaxed%20L-Delta.mp3"
+    },
+    {
+      "id": "slow_focused_beta",
+      "title": "Slow Focused Beta",
+      "intro": "Concentrated working state (e.g., catching upon the report, taking an exam, in a confrontational competition)",
+      "src": "/api/assets/music_default/Focused%20Beta.mp3"
+    },
+    {
+      "id": "slow_focused_alpha",
+      "title": "Slow Focused Alpha",
+      "intro": "Concentrated leisure state (e.g., playing mobile games or recreational games, shopping)",
+      "src": "/api/assets/music_default/Focused%20Alpha.mp3"
+    },
+    {
+      "id": "slow_focused_theta",
+      "title": "Slow Focused Theta",
+      "intro": "A shallow state of meditation (e.g., shallow concentration, focus while meditating)",
+      "src": "/api/assets/music_default/Focused%20Theta.mp3"
+    },
+    {
+      "id": "slow_focused_h_delta",
+      "title": "Slow Focused H-Delta",
+      "intro": "Deep meditation state (e.g., very deep meditation, into another time and space while meditating)",
+      "src": "/api/assets/music_default/Focused%20H-Delta.mp3"
+    },
+    {
+      "id": "slow_focused_l_delta",
+      "title": "Slow Focused L-Delta",
+      "intro": "Deep meditation state (brain waves with extremely low frequency)",
+      "src": "/api/assets/music_default/Focused%20L-Delta.mp3"
+    }
+  ]
+}

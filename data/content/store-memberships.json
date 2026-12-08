@@ -1,0 +1,308 @@
+[
+  {
+    "id": "basic",
+    "level": "free",
+    "icon": "self_improvement",
+    "iconBg": "rgba(236, 236, 240, 0.95)",
+    "iconColor": "#6a6670",
+    "title": "free_member",
+    "summary": "基礎入門方案",
+    "buttons": [
+      {
+        "text": "Free",
+        "priceSuffix": "",
+        "action": "signup",
+        "style": "outline"
+      }
+    ],
+    "benefits": [
+      {
+        "title": "贈送數字＆脈輪分析圖",
+        "items": ["我的陽曆命盤", "我的陰曆命盤"]
+      },
+      {
+        "title": "贈送彩光五元素分析圖",
+        "items": ["八字", "天干指數", "十神指數"]
+      }
+    ],
+    "accent": "neutral"
+  },
+  {
+    "id": "spiritual",
+    "level": "advanced",
+    "icon": "auto_awesome",
+    "iconBg": "rgba(179, 153, 200, 0.95)",
+    "iconColor": "#ffffff",
+    "title": "advanced_member",
+    "summary": "享有一般會員所有待遇",
+    "buttons": [
+      {
+        "text": "完成問卷",
+        "priceSuffix": "",
+        "action": "questionnaire",
+        "style": "solid"
+      }
+    ],
+    "benefits": [
+      {
+        "title": "贈送數字＆脈輪分析圖",
+        "items": ["奇偶數"]
+      },
+      {
+        "title": "贈送彩光五元素分析圖",
+        "items": ["能量活躍"]
+      },
+      {
+        "title": "開通購買分析圖的權限",
+        "items": ["數字&脈輪的暴衝指數"]
+      },
+      {
+        "title": "開通購買音樂療法的權限",
+        "items": ["音樂療法"]
+      }
+    ],
+    "accent": "violet",
+    "featured": true
+  },
+  {
+    "id": "awareness",
+    "level": "premium",
+    "icon": "settings",
+    "iconBg": "rgba(160, 232, 240, 0.95)",
+    "iconColor": "#1b6974",
+    "title": "premium_member",
+    "badge": true,
+    "summary": "享有進階會員所有待遇",
+    "buttons": [
+      {
+        "text": "$99",
+        "priceSuffix": "NTD/月",
+        "action": "purchase",
+        "planId": "premium-monthly",
+        "iapProductId": "cc.iscim.app.premium_month",
+        "price": 99,
+        "durationDays": 30,
+        "rewardPoints": 100,
+        "style": "outline"
+      },
+      {
+        "text": "$1000",
+        "priceSuffix": "NTD/365日",
+        "action": "purchase",
+        "planId": "premium-yearly",
+        "iapProductId": "cc.iscim.app.premium_year",
+        "price": 1000,
+        "durationDays": 365,
+        "rewardPoints": 100,
+        "style": "solid"
+      }
+    ],
+    "benefits": [
+      {
+        "title": "贈送數字＆脈輪分析圖",
+        "items": ["感性與理性指數", "自我脈輪圖", "流年命盤"]
+      },
+      {
+        "title": "贈送彩光五元素分析圖",
+        "items": [
+          "Big Transit Energy",
+          "Big Transit Activity",
+          "脈輪能量分析圖",
+          "五行圖",
+          "自我脈輪圖",
+          "五種特性指數",
+          "五種個性指數"
+        ]
+      },
+      {
+        "title": "回饋艾點數",
+        "items": ["100點"]
+      },
+      {
+        "title": "符合分享回饋資格",
+        "items": ["回饋上限100點"],
+        "referralRewardCap": 100
+      },
+      {
+        "title": "開通購買分析圖的權限",
+        "items": [
+          "數字&脈輪的五種特性指數",
+          "數字&脈輪的身心靈指數",
+          "數字&脈輪的七脈輪圖",
+          "數字&脈輪的流年脈輪圖",
+          "彩光五元素的彩光脈輪優惠套餐",
+          "彩光五元素的彩光脈輪圖",
+          "彩光五元素的脈輪狀態分析圖"
+        ]
+      }
+    ],
+    "accent": "teal"
+  },
+  {
+    "id": "gold",
+    "level": "gold",
+    "icon": "workspace_premium",
+    "iconBg": "rgba(221, 193, 143, 0.95)",
+    "iconColor": "#ffffff",
+    "title": "gold_member",
+    "summary": "享有高級會員所有待遇",
+    "buttons": [
+      {
+        "text": "$30,000",
+        "priceSuffix": "NTD/終身",
+        "action": "purchase",
+        "planId": "gold-lifetime",
+        "iapProductId": "cc.iscim.app.gold_lifetime",
+        "price": 30000,
+        "rewardPoints": 50000,
+        "style": "outline"
+      }
+    ],
+    "benefits": [
+      {
+        "title": "開通黃金資料庫功能",
+        "items": ["可使用名額1000名"]
+      },
+      {
+        "title": "回饋艾點數",
+        "items": ["50000點"]
+      },
+      {
+        "title": "符合分享回饋資格",
+        "items": ["回饋上限50000點"],
+        "referralRewardCap": 50000
+      },
+      {
+        "title": "開通購買分析圖的權限",
+        "items": [
+          "數字&脈輪的個人脈輪圖",
+          "數字&脈輪的完整脈輪圖",
+          "彩光五元素的彩光經絡優惠套餐",
+          "彩光五元素的彩光經絡圖",
+          "彩光五元素的內臟指數",
+          "彩光五元素的彩光大腦優惠套餐",
+          "彩光五元素的彩光大腦圖",
+          "彩光五元素的RECI特質指數",
+          "彩光五元素的身心靈指數"
+        ]
+      }
+    ],
+    "accent": "gold"
+  },
+  {
+    "id": "gold_plus",
+    "level": "gold_plus",
+    "icon": "stars",
+    "iconBg": "rgba(179, 153, 200, 0.95)",
+    "iconColor": "#ffffff",
+    "title": "gold_plus_member",
+    "summary": "享有黃金會員所有待遇",
+    "buttons": [
+      {
+        "text": "$50,000",
+        "priceSuffix": "NTD/終身",
+        "action": "purchase",
+        "planId": "gold-plus-lifetime",
+        "iapProductId": "cc.iscim.app.gold_plus_lifetime",
+        "price": 50000,
+        "style": "solid"
+      }
+    ],
+    "benefits": [
+      {
+        "title": "回饋艾點數",
+        "items": ["85000點"]
+      },
+      {
+        "title": "符合分享回饋資格",
+        "items": ["回饋上限85000點"],
+        "referralRewardCap": 85000
+      },
+      {
+        "title": "開通購買分析圖的權限",
+        "items": [
+          "數字&脈輪的個人脈輪圖",
+          "數字&脈輪的完整脈輪圖",
+          "彩光五元素的彩光經絡優惠套餐",
+          "彩光五元素的彩光經絡圖",
+          "彩光五元素的內臟指數",
+          "彩光五元素的彩光大腦優惠套餐",
+          "彩光五元素的彩光大腦圖",
+          "彩光五元素的RECI特質指數",
+          "彩光五元素的身心靈指數"
+        ]
+      }
+    ],
+    "accent": "violet"
+  },
+  {
+    "id": "platinum",
+    "level": "platinum",
+    "icon": "crown",
+    "iconBg": "rgba(221, 143, 160, 0.95)",
+    "iconColor": "#ffffff",
+    "title": "platinum_member",
+    "summary": "享有黃金plus會員所有待遇",
+    "buttons": [
+      {
+        "text": "$80,000",
+        "priceSuffix": "NTD/終身",
+        "action": "purchase",
+        "planId": "platinum-lifetime",
+        "iapProductId": "cc.iscim.app.platinum_lifetime",
+        "price": 80000,
+        "rewardPoints": 80000,
+        "style": "outline"
+      }
+    ],
+    "benefits": [
+      {
+        "title": "回饋艾點數",
+        "items": ["135000點"]
+      },
+      {
+        "title": "符合分享回饋資格",
+        "items": ["回饋上限135000點"],
+        "referralRewardCap": 1350000
+      },
+      {
+        "title": "開通脈輪檢測功能",
+        "items": ["不扣點測到手軟"]
+      }
+    ],
+    "accent": "rose"
+  },
+  {
+    "id": "diamond",
+    "level": "diamond",
+    "icon": "diamond",
+    "iconBg": "rgba(160, 232, 240, 0.95)",
+    "iconColor": "#ffffff",
+    "title": "diamond_member",
+    "summary": "享有白金會員所有待遇",
+    "buttons": [
+      {
+        "text": "$300,000",
+        "priceSuffix": "NTD/終身",
+        "action": "purchase",
+        "planId": "diamond-lifetime",
+        "iapProductId": "cc.iscim.app.diamond_lifetime",
+        "price": 300000,
+        "rewardPoints": 300000,
+        "style": "solid"
+      }
+    ],
+    "benefits": [
+      {
+        "title": "回饋艾點數",
+        "items": ["500000點"]
+      },
+      {
+        "title": "符合分享回饋資格",
+        "items": ["回饋上限500000點"],
+        "referralRewardCap": 500000
+      }
+    ],
+    "accent": "teal"
+  }
+]

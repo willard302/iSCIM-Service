@@ -1,0 +1,67 @@
+[
+  {
+    "id": "i_points_100",
+    "iapProductId": "cc.iscim.app.points_100_v2",
+    "icon": "circle",
+    "iconColor": "#2f7c89",
+    "iconBg": "rgba(214, 244, 248, 0.92)",
+    "title": "Basic Pack",
+    "points": 100,
+    "bonus": 0,
+    "price": 100,
+    "badge": false,
+    "actionText": "points.top_up"
+  },
+  {
+    "id": "i_points_500",
+    "iapProductId": "cc.iscim.app.points_500",
+    "icon": "energy_savings_leaf",
+    "iconColor": "#7c648f",
+    "iconBg": "rgba(225, 217, 238, 0.96)",
+    "title": "Popular Pack",
+    "points": 500,
+    "bonus": 0,
+    "price": 500,
+    "badge": true,
+    "actionText": "points.top_up"
+  },
+  {
+    "id": "i_points_1000",
+    "iapProductId": "cc.iscim.app.points_1000",
+    "icon": "auto_awesome",
+    "iconColor": "#74c5d0",
+    "iconBg": "rgba(219, 240, 250, 0.98)",
+    "title": "Growth Pack",
+    "points": 1000,
+    "bonus": 0,
+    "price": 1000,
+    "badge": false,
+    "actionText": "points.top_up"
+  },
+  {
+    "id": "i_points_10000",
+    "iapProductId": "cc.iscim.app.points_10000",
+    "icon": "diamond",
+    "iconColor": "#b695d0",
+    "iconBg": "rgba(228, 221, 245, 0.96)",
+    "title": "Smart Pack",
+    "points": 10000,
+    "bonus": 5000,
+    "price": 10000,
+    "badge": false,
+    "actionText": "points.top_up"
+  },
+  {
+    "id": "i_points_30000",
+    "iapProductId": "cc.iscim.app.points_30000",
+    "icon": "diamond_shine",
+    "iconColor": "#b695d0",
+    "iconBg": "rgba(228, 221, 245, 0.96)",
+    "title": "Master Pack",
+    "points": 30000,
+    "bonus": 20000,
+    "price": 30000,
+    "badge": false,
+    "actionText": "points.top_up"
+  }
+]

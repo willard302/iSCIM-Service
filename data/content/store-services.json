@@ -1,0 +1,197 @@
+{
+  "numberFeatures": [
+    {
+      "id": "82e6b0cd-4d7f-4e2f-bc21-67d9dfbc3001",
+      "cardIds": ["crash_hesitation"],
+      "icon": "bar_chart",
+      "iconBg": "rgba(228, 225, 244, 0.92)",
+      "iconColor": "#705a92",
+      "title": "numbers.crash_hesitation.title",
+      "descriptions": ["numbers.crash_hesitation.description"],
+      "qualifications": ["free_member", "advanced_member", "premium_member", "gold_member", "platinum_member"],
+      "points": 30
+    },
+    {
+      "id": "82e6b0cd-4d7f-4e2f-bc21-67d9dfbc3002",
+      "cardIds": ["five_traits"],
+      "icon": "pie_chart",
+      "iconBg": "rgba(239, 225, 233, 0.92)",
+      "iconColor": "#7f6380",
+      "title": "numbers.five_traits.title",
+      "descriptions": [
+        "numbers.five_traits.description_1",
+        "numbers.five_traits.description_2",
+        "numbers.five_traits.description_3",
+        "numbers.five_traits.description_4",
+        "numbers.five_traits.description_5"
+      ],
+      "qualifications": ["premium_member", "gold_member", "platinum_member"],
+      "points": 30
+    },
+    {
+      "id": "82e6b0cd-4d7f-4e2f-bc21-67d9dfbc3003",
+      "cardIds": ["body_mind_spirit"],
+      "icon": "pie_chart",
+      "iconBg": "rgba(221, 239, 248, 0.92)",
+      "iconColor": "#4d88a8",
+      "title": "numbers.body_mind_spirit.title",
+      "descriptions": ["numbers.body_mind_spirit.description"],
+      "qualifications": ["premium_member", "gold_member", "platinum_member"],
+      "points": 30
+    },
+    {
+      "id": "82e6b0cd-4d7f-4e2f-bc21-67d9dfbc3004",
+      "cardIds": ["seven_chakras"],
+      "icon": "self_improvement",
+      "iconBg": "rgba(221, 239, 248, 0.92)",
+      "iconColor": "#4d88a8",
+      "title": "numbers.seven_chakras.title",
+      "descriptions": ["numbers.seven_chakras.description"],
+      "qualifications": ["premium_member", "gold_member", "platinum_member"],
+      "points": 80
+    },
+    {
+      "id": "82e6b0cd-4d7f-4e2f-bc21-67d9dfbc3005",
+      "cardIds": ["self_chakras"],
+      "icon": "self_improvement",
+      "iconBg": "rgba(221, 239, 248, 0.92)",
+      "iconColor": "#4d88a8",
+      "title": "numbers.self_chakras.title",
+      "descriptions": ["numbers.self_chakras.description"],
+      "qualifications": ["gold_member", "platinum_member"],
+      "points": 120
+    },
+    {
+      "id": "82e6b0cd-4d7f-4e2f-bc21-67d9dfbc3006",
+      "cardIds": ["whole_chakras"],
+      "icon": "self_improvement",
+      "iconBg": "rgba(221, 239, 248, 0.92)",
+      "iconColor": "#4d88a8",
+      "title": "numbers.whole_chakras.title",
+      "descriptions": ["numbers.whole_chakras.description"],
+      "qualifications": ["gold_member", "platinum_member"],
+      "points": 200
+    }
+  ],
+  "fiveElementFeatures": [
+    {
+      "id": "82e6b0cd-4d7f-4e2f-bc21-67d9dfbc3007",
+      "cardIds": ["aura","chakra_state"],
+      "icon": "featured_seasonal_and_gifts",
+      "iconBg": "rgba(228, 225, 244, 0.92)",
+      "iconColor": "#705a92",
+      "title": "bundle.chakra_aura_pack.title",
+      "descriptions": ["bundle.chakra_aura_pack.description"],
+      "qualifications": ["premium_member", "gold_member", "platinum_member"],
+      "points": 200
+    },
+    {
+      "id": "82e6b0cd-4d7f-4e2f-bc21-67d9dfbc3008",
+      "cardIds": ["aura"],
+      "icon": "pie_chart",
+      "iconBg": "rgba(239, 225, 233, 0.92)",
+      "iconColor": "#7f6380",
+      "title": "five_elements.aura.title",
+      "descriptions": ["five_elements.aura.description"],
+      "qualifications": ["premium_member", "gold_member", "platinum_member"],
+      "points": 180
+    },
+    {
+      "id": "82e6b0cd-4d7f-4e2f-bc21-67d9dfbc3009",
+      "cardIds": ["chakra_state"],
+      "icon": "bar_chart",
+      "iconBg": "rgba(239, 225, 233, 0.92)",
+      "iconColor": "#7f6380",
+      "title": "five_elements.chakra_state.title",
+      "descriptions": ["five_elements.chakra_state.description"],
+      "qualifications": ["premium_member", "gold_member", "platinum_member"],
+      "points": 50
+    },
+    {
+      "id": "82e6b0cd-4d7f-4e2f-bc21-67d9dfbc3010",
+      "cardIds": ["meridian_energy","organ"],
+      "icon": "featured_seasonal_and_gifts",
+      "iconBg": "rgba(228, 225, 244, 0.92)",
+      "iconColor": "#705a92",
+      "title": "bundle.meridian_organ_pack.title",
+      "descriptions": ["bundle.meridian_organ_pack.description"],
+      "qualifications": ["gold_member", "platinum_member"],
+      "points": 200
+    },
+    {
+      "id": "82e6b0cd-4d7f-4e2f-bc21-67d9dfbc3011",
+      "cardIds": ["organ"],
+      "icon": "pie_chart",
+      "iconBg": "rgba(239, 225, 233, 0.92)",
+      "iconColor": "#7f6380",
+      "title": "five_elements.organ.title",
+      "descriptions": ["five_elements.organ.description"],
+      "qualifications": ["gold_member", "platinum_member"],
+      "points": 180
+    },
+    {
+      "id": "82e6b0cd-4d7f-4e2f-bc21-67d9dfbc3012",
+      "cardIds": ["meridian_energy"],
+      "icon": "bar_chart",
+      "iconBg": "rgba(239, 225, 233, 0.92)",
+      "iconColor": "#7f6380",
+      "title": "five_elements.meridian_energy.title",
+      "descriptions": ["five_elements.meridian_energy.description"],
+      "qualifications": ["gold_member", "platinum_member"],
+      "points": 50
+    },
+    {
+      "id": "82e6b0cd-4d7f-4e2f-bc21-67d9dfbc3013",
+      "cardIds": ["reci","smb","brain"],
+      "icon": "featured_seasonal_and_gifts",
+      "iconBg": "rgba(228, 225, 244, 0.92)",
+      "iconColor": "#705a92",
+      "title": "bundle.reci_smb_brain_pack.title",
+      "descriptions": ["bundle.reci_smb_brain_pack.description"],
+      "qualifications": ["gold_member", "platinum_member"],
+      "points": 200
+    },
+    {
+      "id": "82e6b0cd-4d7f-4e2f-bc21-67d9dfbc3014",
+      "cardIds": ["brain"],
+      "icon": "neurology",
+      "iconBg": "rgba(239, 225, 233, 0.92)",
+      "iconColor": "#7f6380",
+      "title": "five_elements.brain.title",
+      "descriptions": ["five_elements.brain.description"],
+      "qualifications": ["gold_member", "platinum_member"],
+      "points": 180
+    },
+    {
+      "id": "82e6b0cd-4d7f-4e2f-bc21-67d9dfbc3015",
+      "cardIds": ["reci"],
+      "icon": "bar_chart",
+      "iconBg": "rgba(239, 225, 233, 0.92)",
+      "iconColor": "#7f6380",
+      "title": "five_elements.reci.title",
+      "descriptions": ["five_elements.reci.description"],
+      "qualifications": ["gold_member", "platinum_member"],
+      "points": 50
+    },
+    {
+      "id": "82e6b0cd-4d7f-4e2f-bc21-67d9dfbc3016",
+      "cardIds": ["smb"],
+      "icon": "bar_chart",
+      "iconBg": "rgba(239, 225, 233, 0.92)",
+      "iconColor": "#7f6380",
+      "title": "five_elements.smb.title",
+      "descriptions": ["five_elements.smb.description"],
+      "qualifications": ["gold_member", "platinum_member"],
+      "points": 50
+    }
+  ],
+  "musicTherapy": {
+    "key": "music_therapy",
+    "title": "music_therapy.title",
+    "description": "music_therapy.description",
+    "points": "music_therapy.points",
+    "priceAmount": 100,
+    "action": "store.unlock",
+    "image": "/assets/images/home/custom_generated_bg.webp"
+  }
+}

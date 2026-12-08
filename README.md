@@ -1,12 +1,14 @@
 # iSCIM-Service
 
-圖表服務。`/api/charts` 的讀取請求（GET）公開，使用者端可直接開啟網址；建立、修改、刪除請求（POST／PUT／DELETE）只供前端專案（tsm-static-2.0）的 server 呼叫，須帶 `X-Charts-Api-Key`（`CHARTS_API_KEY`）。
+圖表與公開內容服務。`/api/charts` 的讀取請求（GET）公開，使用者端可直接開啟網址；建立、修改、刪除請求（POST／PUT／DELETE）只供前端專案（tsm-static-2.0）的 server 呼叫，須帶 `X-Charts-Api-Key`（`CHARTS_API_KEY`）。`/api/content` 提供活動、商城、系統音樂、推薦清單與地點資料，皆為公開唯讀內容。
 
 ```bash
 npm run dev    # 本機開發
 npm test       # 編譯並執行測試
 npm start      # 編譯並啟動
 ```
+
+若與 Nuxt 同機開發，請為此服務指定不同 port，例如 `PORT=3001 npm run dev`。
 
 ## 環境變數
 
@@ -72,5 +74,24 @@ storage/numbers/
 | `GET /api/charts` | `{ success, result: { scope, memberId?, category, fileName, url }[] }` |
 | `GET /api/charts/:scope/:category/:fileName` | 圖檔；不存在時 `404` |
 | `GET /api/charts/gold-list/:memberId/:category/:fileName` | 黃金名單圖檔；不存在時 `404` |
+
+## 公開內容 `/api/content`
+
+內容 JSON 與地點索引保存在 `data/content/`，Nuxt 後端只透過 server-side repository 呼叫這些 endpoint；瀏覽器與 App 仍只呼叫 Nuxt 的 `/api/*`。
+
+| 方法與路徑 | Request | Response |
+| --- | --- | --- |
+| `GET /api/content/activities` | 無 | 活動消息 DTO |
+| `GET /api/content/store/memberships` | 無 | 會員方案目錄 |
+| `GET /api/content/store/point-packs` | 無 | 點數包目錄 |
+| `GET /api/content/store/services` | 無 | 服務目錄 |
+| `GET /api/content/music/default` | 無 | 依快慢分組的系統音樂 |
+| `GET /api/content/music/playlists` | 無 | Numbers、五行與預設個人清單 |
+| `GET /api/content/locations/countries` | 無 | 國家選項 |
+| `POST /api/content/locations/cities` | `{ country }` | `{ cities }` |
+| `POST /api/content/locations/coordinates` | `{ country, city }` | 城市名稱與座標 |
+| `POST /api/content/locations/reverse` | `{ lat, lng }` | 最近城市、國家與座標 |
+
+地點查詢的 POST 僅執行唯讀查詢，不會寫入資料；無效輸入回 `400`，找不到城市座標回 `404`。
 
 tsm-static-2.0 的五行進階卡片以此取圖（本人 `self` 對應 `demo-user-01`）；數字進階卡片改用上方的圖卡組。
