@@ -12,7 +12,7 @@ npm start      # 編譯並啟動
 
 ## 環境變數
 
-見 [.env.example](.env.example)。本機開發時 `npm run dev`／`npm start` 會讀取專案根目錄的 `.env`（已設定的環境變數優先）。正式環境（`NODE_ENV=production`）必須設定 `CHARTS_API_KEY`、`CHART_KEY_SECRET`、`DATABASE_URL` 與 `AUTH_SECRET`，`STORAGE_DIR` 須指向持久磁碟，否則重新部署後產生的圖卡會遺失。
+見 [.env.example](.env.example)。本機開發時 `npm run dev`／`npm start` 會讀取專案根目錄的 `.env`（已設定的環境變數優先）。正式環境（`NODE_ENV=production`）必須設定 `CHARTS_API_KEY`、`CHART_KEY_SECRET`、`DATABASE_URL`、`AUTH_SECRET` 與 `INTERNAL_API_KEY`，`STORAGE_DIR` 須指向持久磁碟，否則重新部署後產生的圖卡會遺失。
 
 ## 數字圖卡組 `/api/charts/numbers`
 
@@ -115,10 +115,22 @@ CONTRACT_BASE_URL=http://localhost:3001 CONTRACT_MAIL_OUTBOX_DIR=/tmp/iscim-outb
   npx vitest run --config vitest.contract.config.ts tests/contract/auth.contract.test.ts tests/contract/user.contract.test.ts
 ```
 
-目前實作：Email 註冊、登入（網頁 cookie 與 App token 兩種模式）、登出、`me`、token 換發、Email 確認信、忘記／重設密碼、`GET /api/user`、`PUT /api/user/update`、變更密碼、刪除帳號，以及 `GET /api/health`。尚未實作：Google／Apple 登入與社群帳號綁定、頭像上傳；刪除帳號只刪除本服務的帳號資料，前端專案保存的其他會員資料需由前端專案刪除。
+目前實作：Email 註冊、登入（網頁 cookie 與 App token 兩種模式）、登出、`me`、token 換發、Email 確認信、忘記／重設密碼、`GET /api/user`、`PUT /api/user/update`、變更密碼、刪除帳號，以及 `GET /api/health`。尚未實作：Google／Apple 登入與社群帳號綁定；頭像檔案由前端專案保存，本服務只記錄網址；刪除帳號只刪除本服務的帳號資料，前端專案保存的其他會員資料需由前端專案刪除。
 
 - 資料表（`accounts`、`profiles`、`auth_sessions`、`email_tokens`）定義在 `src/database/schema.ts`，server 啟動時只建立尚不存在的資料表；變更既有欄位需另外撰寫遷移。資料表欄位為 snake_case，只存在 `src/models/`，對外一律轉為 camelCase 的 `User` 等 DTO。
 - 不建立任何預設帳號；demo 與測試用帳號需另外註冊。
 - 頻率限制計數存在記憶體，重啟後歸零。
 - CORS：`/api/auth`、`/api/user`、`/api/health` 只允許 App 的 origin（`capacitor://localhost`、`https://localhost`、`http://localhost`），不開放 credentials；`/api/content`、`/api/charts` 維持任何來源。
 - 錯誤回應為 `{ statusCode, statusMessage, message, data? }`（另保留 `success: false`）。
+
+## 內部 API `/api/internal`
+
+供前端專案 tsm-static-2.0 的 server 呼叫（server-to-server，不開放 CORS），需帶 `X-Internal-Api-Key`（與 `INTERNAL_API_KEY` 相同）；正式環境未設定金鑰時一律回 `503`，本機開發未設定時不檢查。
+
+- `GET /profiles?email=` 或 `?inviteCode=`、`GET /profiles/:id`、`POST /profiles/batch`（`{ ids }`）：讀取會員資料（含點數、等級）
+- `PUT /profiles/:id/membership`（`{ level, levelExpiresAt, levelFallback }`）：變更會員等級
+- `POST /profiles/:id/points`（`{ expectedPoints, nextPoints }` → `{ updated }`）：餘額仍為 `expectedPoints` 時才寫入
+- `PUT /profiles/:id/avatar`（`{ avatar }`）：更新頭像網址（檔案仍存於前端專案）
+- `GET /users/:id`：與 `/api/auth/me` 相同形狀的 `User`
+
+帶正確金鑰的請求，`X-Client-IP`（限流的來源 IP）與 `X-Forwarded-Host`（信件連結網域）才會被採信；前端專案轉送 `/api/auth/*`、`/api/user` 時以此代入使用者的 IP 與網域。

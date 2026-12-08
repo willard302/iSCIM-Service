@@ -156,6 +156,12 @@ const buildSignedInUser = async (account: AccountRecord) => (
   withAccountState(buildPublicUser(await ensureProfile(account)), account)
 );
 
+/** 依帳號 ID 取得 User（含帳號狀態），供前端專案 server 在變更等級後回傳最新的會員資料 */
+export const getUserById = async (accountId: string): Promise<User | null> => {
+  const account = await accountModel.findById(accountId);
+  return account ? await buildSignedInUser(account) : null;
+};
+
 /** 目前登入者的 User；未登入時回傳 null */
 export const getSignedInUser = async (ctx: HttpContext): Promise<User | null> => {
   const account = await getRequestAccount(ctx);

@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import { getClientIpHeader } from "../config/auth.js";
 import { HttpError } from "../utils/httpError.js";
+import { isInternalRequest } from "./internalKey.js";
 
 const MINUTE = 60 * 1000;
 
@@ -31,7 +32,14 @@ const removeExpiredWindows = (now: number) => {
   }
 };
 
+/**
+ * 前端專案 server 轉送的請求（帶內部金鑰）以其轉送的使用者 IP（`X-Client-IP`）計算，否則所有使用者都會被算成
+ * 前端專案 server 的 IP；其他請求只讀取 `CLIENT_IP_HEADER` 指定、由前方 proxy 覆寫的 header
+ */
 const getClientIp = (req: Request) => {
+  const forwardedIp = isInternalRequest(req) ? req.get("x-client-ip")?.trim() : "";
+  if (forwardedIp) return forwardedIp;
+
   const header = getClientIpHeader();
   const headerValue = header ? req.get(header)?.split(",")[0]?.trim() : "";
   return headerValue || req.socket.remoteAddress || "unknown";

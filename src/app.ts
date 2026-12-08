@@ -6,6 +6,7 @@ import { authRateLimit } from './middlewares/rateLimit.js';
 import authRoutes from './routes/authRoutes.js';
 import chartsRoutes from './routes/chartsRoutes.js';
 import contentRoutes from './routes/contentRoutes.js';
+import internalRoutes from './routes/internalRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 
 const app = express();
@@ -37,6 +38,8 @@ app.get('/api/health', (_req, res) => {
 });
 app.use('/api/auth', authRoutes);
 app.use('/api/user', userRoutes);
+// 只給前端專案 server 呼叫，不開放瀏覽器跨網域存取
+app.use('/api/internal', internalRoutes);
 
 // ⚠️ 注意：錯誤處理 middleware 要放在所有 routes 後面
 app.use(errorHandler);
