@@ -1,13 +1,16 @@
 import type { Request, Response } from "express";
 import { profileModel, type ProfileRecord } from "../models/profileModel.js";
 import { getUserById } from "../services/authService.js";
+import { getListedMemberWithUnlocks } from "../services/goldListService.js";
+import { importLegacyRecords } from "../services/legacyImportService.js";
+import { findMemberUnlockedFeatureIds, findOwnUnlockedFeatureIds } from "../services/unlockedFeatures.js";
 import { normalizeUserLevel } from "../services/profileService.js";
 import { HttpError } from "../utils/httpError.js";
 import { normalizeEmail, readString } from "../utils/validation.js";
 
 /**
  * 前端專案（tsm-static-2.0）server 專用的會員資料存取：點數、會員等級、會員查詢與頭像網址。
- * 點數與商城功能仍在前端專案，會員資料以本服務為準；回傳 camelCase 的會員資料，不含帳號密碼等資訊。
+ * 回傳 camelCase 的會員資料，不含帳號密碼等資訊。
  */
 
 const requireProfile = (profile: ProfileRecord | null) => {
@@ -88,4 +91,23 @@ export const getUser = async (req: Request, res: Response) => {
   const user = await getUserById(readId(req));
   if (!user) throw new HttpError(404, "User not found.");
   res.json(user);
+};
+
+/** 會員以點數解鎖的服務：`featureIds` 為本人解鎖，`members` 依黃金名單成員 ID 分組（前端專案產生進階分析卡片用） */
+export const getUnlocks = async (req: Request, res: Response) => {
+  const id = readId(req);
+  res.json({
+    featureIds: await findOwnUnlockedFeatureIds(id),
+    members: Object.fromEntries(await findMemberUnlockedFeatureIds(id)),
+  });
+};
+
+/** 黃金名單成員（含 `unlockedFeatureIds`）；不在名單中時 404 */
+export const getGoldListMember = async (req: Request, res: Response) => {
+  res.json(await getListedMemberWithUnlocks(readId(req), String(req.params.memberId ?? "")));
+};
+
+/** Body `{ dataset, records }`：匯入前端專案 `.data/*.json` 的舊資料，可重複執行；回傳 `{ imported, skipped }` */
+export const importLegacyData = async (req: Request, res: Response) => {
+  res.json(await importLegacyRecords(req.body?.dataset, req.body?.records));
 };

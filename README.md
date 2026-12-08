@@ -134,6 +134,26 @@ CONTRACT_BASE_URL=http://localhost:3001 CONTRACT_MAIL_OUTBOX_DIR=/tmp/iscim-outb
 
 與前端專案 `/api/music/*` 相同的契約（前端專案原樣轉送）：系統音樂、推薦清單（公開）、demo 上傳音樂（advanced 以上）、個人播放清單與預約播放（需登入，存於 `music_playlists`、`music_schedules`，刪除帳號時一併刪除）。曲目一律取自 `data/content/` 的音樂目錄。
 
+## 點數、商城、黃金名單與脈輪檢測
+
+與前端專案相同的契約（前端專案原樣轉送），規則（價格、資格、每日額度、冷卻）與前端專案相同；資料刪除帳號時一併刪除。
+
+| 路徑 | 權限 | 資料表 |
+| --- | --- | --- |
+| `GET /api/points/transactions` | 登入 | `point_transactions` |
+| `/api/points/transfer`、`/transfer/recipient`、`/transfer/favorites[/:code]` | gold 以上 | `point_transactions`、`point_transfer_favorites` |
+| `GET`／`POST /api/points/lottery` | 登入 | `lottery_draws` |
+| `GET /api/store/memberships`、`/point-packs`、`/services`、`/services/unlocked` | 無 | 商城目錄（`data/content/`）、`service_unlocks` |
+| `POST /api/store/services/unlock` | 登入（成員解鎖需 gold 以上） | `service_unlocks` |
+| `POST /api/store/memberships/questionnaire` | 登入 | `profiles` |
+| `POST /api/store/iap/purchases`、`GET /api/store/transactions` | 登入 | `iap_transactions` |
+| `GET`／`PUT /api/gold-list` | gold 以上 | `gold_lists` |
+| `/api/chakra-detection`、`/api/chakra-detection/energy` | platinum | `chakra_detections`、`chakra_energy_detections` |
+
+點數異動一律在資料庫交易中鎖定會員資料列（`SELECT … FOR UPDATE`），餘額、流水帳與解鎖／抽獎／入帳紀錄一起寫入，並行請求不會重複扣點或超用額度。
+
+App 內購買入帳會向 Apple／Google 確認交易，需設定 `APP_STORE_*`（App Store Server API 金鑰）與 `GOOGLE_PLAY_*`（service account）；未設定時該商店回 `501`。
+
 ## 內部 API `/api/internal`
 
 供前端專案 tsm-static-2.0 的 server 呼叫（server-to-server，不開放 CORS），需帶 `X-Internal-Api-Key`（與 `INTERNAL_API_KEY` 相同）；正式環境未設定金鑰時一律回 `503`，本機開發未設定時不檢查。
@@ -143,5 +163,8 @@ CONTRACT_BASE_URL=http://localhost:3001 CONTRACT_MAIL_OUTBOX_DIR=/tmp/iscim-outb
 - `POST /profiles/:id/points`（`{ expectedPoints, nextPoints }` → `{ updated }`）：餘額仍為 `expectedPoints` 時才寫入
 - `PUT /profiles/:id/avatar`（`{ avatar }`）：更新頭像網址（檔案仍存於前端專案）
 - `GET /users/:id`：與 `/api/auth/me` 相同形狀的 `User`
+- `GET /users/:id/unlocks`（→ `{ featureIds, members }`）：本人與替黃金名單成員解鎖的服務（前端專案產生進階分析卡片用）
+- `GET /users/:id/gold-list/members/:memberId`：黃金名單成員（含 `unlockedFeatureIds`），不在名單中時 `404`
+- `POST /legacy-import`（`{ dataset, records }` → `{ imported, skipped }`）：匯入前端專案 `.data/*.json` 的舊資料（點數流水帳、解鎖、黃金名單、抽獎、App 內購買、脈輪檢測、音樂清單與預約）；可重複執行，已存在的資料不覆蓋，查無會員的紀錄略過
 
 帶正確金鑰的請求，`X-Client-IP`（限流的來源 IP）與 `X-Frontend-Origin`（OAuth 回呼與信件連結的網域）才會被採信；前端專案轉送 `/api/auth/*`、`/api/user` 時以此代入使用者的 IP 與網域。

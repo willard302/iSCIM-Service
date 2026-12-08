@@ -101,4 +101,102 @@ CREATE TABLE IF NOT EXISTS music_schedules (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS music_schedules_account_id_idx ON music_schedules (account_id);
+
+-- 點數流水帳；reference_id 前綴決定類型（transfer:in:、transfer:out:、store:unlock:、store:）
+CREATE TABLE IF NOT EXISTS point_transactions (
+  id uuid PRIMARY KEY,
+  -- 寫入順序（同一毫秒寫入多筆時排序用）
+  seq bigint GENERATED ALWAYS AS IDENTITY,
+  account_id uuid NOT NULL REFERENCES accounts (id) ON DELETE CASCADE,
+  amount integer NOT NULL,
+  balance_after integer NOT NULL,
+  description text NOT NULL,
+  reference_id text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS point_transactions_account_id_idx ON point_transactions (account_id, created_at);
+
+CREATE TABLE IF NOT EXISTS point_transfer_favorites (
+  account_id uuid NOT NULL REFERENCES accounts (id) ON DELETE CASCADE,
+  recipient_id uuid NOT NULL REFERENCES accounts (id) ON DELETE CASCADE,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (account_id, recipient_id)
+);
+
+-- 以點數解鎖的服務；member_id 為 NULL 時是會員為自己解鎖，否則為黃金名單成員解鎖
+CREATE TABLE IF NOT EXISTS service_unlocks (
+  id uuid PRIMARY KEY,
+  -- 寫入順序（同一毫秒寫入多筆時排序用）
+  seq bigint GENERATED ALWAYS AS IDENTITY,
+  account_id uuid NOT NULL REFERENCES accounts (id) ON DELETE CASCADE,
+  feature_id text NOT NULL,
+  member_id text,
+  -- 成員解鎖時的出生資料快照，之後該成員的出生資料不可修改
+  member_birth jsonb,
+  points integer NOT NULL,
+  unlocked_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS service_unlocks_unique_idx ON service_unlocks (account_id, feature_id, COALESCE(member_id, ''));
+
+CREATE TABLE IF NOT EXISTS gold_lists (
+  account_id uuid PRIMARY KEY REFERENCES accounts (id) ON DELETE CASCADE,
+  members jsonb NOT NULL,
+  -- 第一次讀取時以預設名單建立、會員尚未儲存過；匯入前端專案的舊資料時可覆蓋
+  from_template boolean NOT NULL DEFAULT false,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS lottery_draws (
+  id uuid PRIMARY KEY,
+  -- 寫入順序（同一毫秒寫入多筆時排序用）
+  seq bigint GENERATED ALWAYS AS IDENTITY,
+  account_id uuid NOT NULL REFERENCES accounts (id) ON DELETE CASCADE,
+  -- 已遮罩的會員名稱，公開於抽獎動態
+  name text NOT NULL,
+  orb_id text NOT NULL,
+  points integer NOT NULL,
+  -- 自前端專案匯入的紀錄（只保留最近 50 筆）；使用次數改以 lottery_imported_usage 計算
+  imported boolean NOT NULL DEFAULT false,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS lottery_draws_account_id_idx ON lottery_draws (account_id);
+CREATE INDEX IF NOT EXISTS lottery_draws_created_at_idx ON lottery_draws (created_at DESC);
+
+-- 自前端專案匯入的已使用抽獎次數
+CREATE TABLE IF NOT EXISTS lottery_imported_usage (
+  account_id uuid PRIMARY KEY REFERENCES accounts (id) ON DELETE CASCADE,
+  used integer NOT NULL
+);
+
+-- 已入帳的 App 內購買；purchase_key 為 apple:<transaction ID>／google:<order ID>，確保只入帳一次
+CREATE TABLE IF NOT EXISTS iap_transactions (
+  purchase_key text PRIMARY KEY,
+  account_id uuid NOT NULL REFERENCES accounts (id) ON DELETE CASCADE,
+  product_id text NOT NULL,
+  store text NOT NULL,
+  -- 入帳當下商城目錄的新台幣售價
+  price integer,
+  processed_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS iap_transactions_account_id_idx ON iap_transactions (account_id);
+
+-- 脈輪檢測；subject_id 為 self（本人）或黃金名單成員 ID，result 為 ChakraDetectionResult（不含 id、subjectId、completedAt）
+CREATE TABLE IF NOT EXISTS chakra_detections (
+  id uuid PRIMARY KEY,
+  account_id uuid NOT NULL REFERENCES accounts (id) ON DELETE CASCADE,
+  subject_id text NOT NULL,
+  result jsonb NOT NULL,
+  completed_at timestamptz NOT NULL
+);
+CREATE INDEX IF NOT EXISTS chakra_detections_account_idx ON chakra_detections (account_id, subject_id, completed_at DESC);
+
+CREATE TABLE IF NOT EXISTS chakra_energy_detections (
+  id uuid PRIMARY KEY,
+  account_id uuid NOT NULL REFERENCES accounts (id) ON DELETE CASCADE,
+  subject_id text NOT NULL,
+  chart_id text NOT NULL,
+  analysis jsonb,
+  completed_at timestamptz NOT NULL
+);
+CREATE INDEX IF NOT EXISTS chakra_energy_detections_account_idx ON chakra_energy_detections (account_id, subject_id, completed_at DESC);
 `;

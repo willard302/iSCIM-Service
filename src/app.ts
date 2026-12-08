@@ -4,14 +4,19 @@ import { errorHandler } from './middlewares/error.js';
 import { requireChartsApiKey } from './middlewares/apiKey.js';
 import { authRateLimit } from './middlewares/rateLimit.js';
 import authRoutes from './routes/authRoutes.js';
+import chakraDetectionRoutes from './routes/chakraDetectionRoutes.js';
 import chartsRoutes from './routes/chartsRoutes.js';
 import contentRoutes from './routes/contentRoutes.js';
+import goldListRoutes from './routes/goldListRoutes.js';
 import internalRoutes from './routes/internalRoutes.js';
 import musicRoutes from './routes/musicRoutes.js';
+import pointsRoutes from './routes/pointsRoutes.js';
+import storeRoutes from './routes/storeRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 
 const app = express();
-app.use(express.json());
+// 黃金名單整份以 JSON 送出，放寬預設的 100kb
+app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true, limit: "200kb" }));
 
 // 公開內容與圖表：任何來源皆可讀取
@@ -32,7 +37,8 @@ const appCors = cors({
 // 路由
 app.use('/api/content', publicCors, contentRoutes);
 app.use('/api/charts', publicCors, requireChartsApiKey, chartsRoutes);
-app.use(['/api/health', '/api/auth', '/api/user', '/api/music'], appCors);
+const MEMBER_API_PATHS = ['/api/health', '/api/auth', '/api/user', '/api/music', '/api/points', '/api/store', '/api/gold-list', '/api/chakra-detection'];
+app.use(MEMBER_API_PATHS, appCors);
 app.use(authRateLimit);
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok' });
@@ -40,6 +46,10 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/user', userRoutes);
 app.use('/api/music', musicRoutes);
+app.use('/api/points', pointsRoutes);
+app.use('/api/store', storeRoutes);
+app.use('/api/gold-list', goldListRoutes);
+app.use('/api/chakra-detection', chakraDetectionRoutes);
 // 只給前端專案 server 呼叫，不開放瀏覽器跨網域存取
 app.use('/api/internal', internalRoutes);
 

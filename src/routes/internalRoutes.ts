@@ -2,8 +2,11 @@ import { Router } from "express";
 import {
   findProfile,
   findProfilesByIds,
+  getGoldListMember,
   getProfile,
+  getUnlocks,
   getUser,
+  importLegacyData,
   updateAvatar,
   updateMembership,
   updatePoints,
@@ -21,5 +24,8 @@ router.put("/profiles/:id/membership", updateMembership);
 router.post("/profiles/:id/points", updatePoints);
 router.put("/profiles/:id/avatar", updateAvatar);
 router.get("/users/:id", getUser);
+router.get("/users/:id/unlocks", getUnlocks);
+router.get("/users/:id/gold-list/members/:memberId", getGoldListMember);
+router.post("/legacy-import", importLegacyData);
 
 export default router;

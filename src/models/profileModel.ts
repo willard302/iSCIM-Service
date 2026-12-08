@@ -1,4 +1,4 @@
-import { isUuid, query, toIsoString, toNullableIsoString } from "../database/db.js";
+import { isUuid, query, toIsoString, toNullableIsoString, type Queryable } from "../database/db.js";
 import type { Tag } from "../types/user.js";
 
 export interface ProfileRecord {
@@ -149,6 +149,28 @@ export const profileModel = {
        WHERE id = $1 RETURNING *`,
       [userId, membership.level, membership.levelExpiresAt, membership.levelFallback],
     );
+  },
+
+  /** 交易內鎖定會員資料列（點數異動前），同一會員的點數異動依序執行 */
+  async lockById(tx: Queryable, userId: string): Promise<ProfileRecord | null> {
+    if (!isUuid(userId)) return null;
+    const { rows: [row] } = await tx.query<ProfileRow>("SELECT * FROM profiles WHERE id = $1 FOR UPDATE", [userId]);
+    return row ? toRecord(row) : null;
+  },
+
+  /** 交易內寫入點數；呼叫前須先以 lockById 鎖定 */
+  async setPoints(tx: Queryable, userId: string, points: number) {
+    await tx.query("UPDATE profiles SET points = $2, updated_at = now() WHERE id = $1", [userId, points]);
+  },
+
+  /** 交易內更新會員等級；呼叫前須先以 lockById 鎖定 */
+  async setMembership(tx: Queryable, userId: string, membership: MembershipUpdate) {
+    const { rows: [row] } = await tx.query<ProfileRow>(
+      `UPDATE profiles SET level = $2, level_expires_at = $3, level_fallback = $4, updated_at = now()
+       WHERE id = $1 RETURNING *`,
+      [userId, membership.level, membership.levelExpiresAt, membership.levelFallback],
+    );
+    return row ? toRecord(row) : null;
   },
 
   /** 僅在餘額仍為 `expectedPoints` 時寫入，避免同時扣款時互相覆蓋；回傳是否成功更新 */

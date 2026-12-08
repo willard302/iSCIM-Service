@@ -41,6 +41,9 @@ after(async () => {
   await rm(outboxDirectory, { recursive: true, force: true });
 });
 
+/** 需要自行組 request（例如 multipart）的測試使用 */
+export const baseUrlForTests = () => baseUrl;
+
 export interface TestResponse {
   status: number;
   headers: Headers;

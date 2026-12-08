@@ -4,8 +4,13 @@ export interface QueryResult<T> {
   rows: T[];
 }
 
-export interface Database {
+export interface Queryable {
   query<T>(sql: string, params?: unknown[]): Promise<QueryResult<T>>;
+}
+
+export interface Database extends Queryable {
+  /** 在同一個資料庫交易中執行；`fn` 拋出錯誤時回滾 */
+  transaction<T>(fn: (tx: Queryable) => Promise<T>): Promise<T>;
   /** 執行多個不帶參數的 SQL 敘述（建立資料表） */
   exec(sql: string): Promise<void>;
   close(): Promise<void>;
@@ -21,6 +26,22 @@ const createPgDatabase = async (connectionString: string): Promise<Database> => 
     query: async <T>(sql: string, params: unknown[] = []) => {
       const result = await pool.query(sql, params);
       return { rows: result.rows as T[] };
+    },
+    transaction: async (fn) => {
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        const result = await fn({
+          query: async <T>(sql: string, params: unknown[] = []) => ({ rows: (await client.query(sql, params)).rows as T[] }),
+        });
+        await client.query("COMMIT");
+        return result;
+      } catch (error) {
+        await client.query("ROLLBACK").catch(() => undefined);
+        throw error;
+      } finally {
+        client.release();
+      }
     },
     exec: async (sql) => {
       await pool.query(sql);
@@ -39,6 +60,9 @@ const createPgliteDatabase = async (dataDir: string | null): Promise<Database> =
       const result = await db.query<T>(sql, params);
       return { rows: result.rows };
     },
+    transaction: (fn) => db.transaction(tx => fn({
+      query: async <T>(sql: string, params: unknown[] = []) => ({ rows: (await tx.query<T>(sql, params)).rows }),
+    })),
     exec: async (sql) => {
       await db.exec(sql);
     },
@@ -82,6 +106,9 @@ export const getDb = () => {
 };
 
 export const query = async <T>(sql: string, params: unknown[] = []) => (await getDb()).query<T>(sql, params);
+
+/** 點數餘額與流水帳等需要一起成功或一起失敗的寫入 */
+export const transaction = async <T>(fn: (tx: Queryable) => Promise<T>) => (await getDb()).transaction(fn);
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
