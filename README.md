@@ -130,6 +130,10 @@ CONTRACT_BASE_URL=http://localhost:3001 CONTRACT_MAIL_OUTBOX_DIR=/tmp/iscim-outb
 - 回呼網址取自請求網域：前端專案轉送時為前端網域（以帶內部金鑰的 `X-Frontend-Origin` 判斷），因此 Google Cloud Console 的「已授權的重新導向 URI」與 Apple Services ID 的 Return URLs 登記前端網域，例如 `https://tsm-static-2-0.onrender.com/api/auth/callback`、`.../api/auth/apple/callback`。
 - `state` 與 verifier 以 `AUTH_SECRET` 簽成 10 分鐘有效的 JWT，不寫入資料庫；網頁版 verifier 存在 `google-oauth`／`apple-oauth` cookie。
 
+## 音樂 `/api/music`
+
+與前端專案 `/api/music/*` 相同的契約（前端專案原樣轉送）：系統音樂、推薦清單（公開）、demo 上傳音樂（advanced 以上）、個人播放清單與預約播放（需登入，存於 `music_playlists`、`music_schedules`，刪除帳號時一併刪除）。曲目一律取自 `data/content/` 的音樂目錄。
+
 ## 內部 API `/api/internal`
 
 供前端專案 tsm-static-2.0 的 server 呼叫（server-to-server，不開放 CORS），需帶 `X-Internal-Api-Key`（與 `INTERNAL_API_KEY` 相同）；正式環境未設定金鑰時一律回 `503`，本機開發未設定時不檢查。

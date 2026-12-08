@@ -7,6 +7,7 @@ import authRoutes from './routes/authRoutes.js';
 import chartsRoutes from './routes/chartsRoutes.js';
 import contentRoutes from './routes/contentRoutes.js';
 import internalRoutes from './routes/internalRoutes.js';
+import musicRoutes from './routes/musicRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 
 const app = express();
@@ -31,13 +32,14 @@ const appCors = cors({
 // 路由
 app.use('/api/content', publicCors, contentRoutes);
 app.use('/api/charts', publicCors, requireChartsApiKey, chartsRoutes);
-app.use(['/api/health', '/api/auth', '/api/user'], appCors);
+app.use(['/api/health', '/api/auth', '/api/user', '/api/music'], appCors);
 app.use(authRateLimit);
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok' });
 });
 app.use('/api/auth', authRoutes);
 app.use('/api/user', userRoutes);
+app.use('/api/music', musicRoutes);
 // 只給前端專案 server 呼叫，不開放瀏覽器跨網域存取
 app.use('/api/internal', internalRoutes);
 

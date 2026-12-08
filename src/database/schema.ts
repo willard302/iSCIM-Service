@@ -73,4 +73,32 @@ CREATE TABLE IF NOT EXISTS email_tokens (
   UNIQUE (account_id, purpose)
 );
 CREATE INDEX IF NOT EXISTS email_tokens_token_hash_idx ON email_tokens (purpose, token_hash);
+
+CREATE TABLE IF NOT EXISTS music_playlists (
+  id uuid PRIMARY KEY,
+  account_id uuid NOT NULL REFERENCES accounts (id) ON DELETE CASCADE,
+  title text NOT NULL,
+  intro text,
+  -- 建立時從音樂目錄複製的曲目（含使用者指定的脈輪參數）
+  content jsonb NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS music_playlists_account_id_idx ON music_playlists (account_id);
+
+CREATE TABLE IF NOT EXISTS music_schedules (
+  id uuid PRIMARY KEY,
+  account_id uuid NOT NULL REFERENCES accounts (id) ON DELETE CASCADE,
+  -- HH:mm
+  time text NOT NULL,
+  -- 0（週日）～6，由小到大
+  weekdays smallint[] NOT NULL,
+  -- 推薦清單、預設個人清單的 ID，或 music_playlists.id
+  playlist_id text NOT NULL,
+  fade_in_seconds integer NOT NULL,
+  enabled boolean NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS music_schedules_account_id_idx ON music_schedules (account_id);
 `;
