@@ -65,6 +65,21 @@ describe("public content API", () => {
     assert.ok(fiveElements.body.some((card: { id: string }) => card.id === "eight_words"));
   });
 
+  it("serves the demo number profile content", async () => {
+    const [metrics, images, history] = await Promise.all([
+      request("GET", "/numbers/profile-metrics"),
+      request("GET", "/numbers/horoscope-images"),
+      request("GET", "/numbers/current-horoscope-history"),
+    ]);
+
+    assert.equal(metrics.status, 200);
+    assert.deepEqual(Object.keys(metrics.body.metrics).sort(), ["lunar", "meta", "solar"]);
+    assert.equal(images.status, 200);
+    assert.deepEqual(Object.keys(images.body).sort(), ["lunar", "solar"]);
+    assert.equal(history.status, 200);
+    assert.ok(history.body.length > 0);
+  });
+
   it("serves country, city, and coordinate lookups", async () => {
     const countries = await request("GET", "/locations/countries");
     const cities = await request("POST", "/locations/cities", { country: "TW" });

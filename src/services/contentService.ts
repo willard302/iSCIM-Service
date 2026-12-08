@@ -67,6 +67,10 @@ export const getRecommendedPlaylists = async () => ({
 export const getNumberAdvancedCards = () => readJson("cosmos/numbers-advanced-cards.json");
 export const getFiveElementAdvancedCards = () => readJson("cosmos/five-elements-advanced-cards.json");
 
+export const getNumberProfileMetrics = () => readJson("numbers/profile-metrics.json");
+export const getNumberHoroscopeImages = () => readJson("numbers/horoscope-images.json");
+export const getNumberCurrentHoroscopeHistory = () => readJson("numbers/current-horoscope-history.json");
+
 export const getAllCountries = async () => (
   (await getCountries()).map(country => ({ value: country.code, label: country.name }))
 );

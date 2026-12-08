@@ -1,0 +1,26 @@
+{
+  "solar": {
+    "horoscope": {
+      "src": "/assets/images/cosmos/numbers_horoscope/solarHoroscope.jpg",
+      "alt": "Demo 陽曆命盤圖"
+    },
+    "chakra": {
+      "src": "/assets/images/cosmos/numbers_horoscope/solarchakra.png",
+      "alt": "Demo 陽曆脈輪圖"
+    },
+    "current": {
+      "src": "/assets/images/cosmos/numbers_current/20250608001/chart.png",
+      "alt": "Demo 流年命盤圖"
+    }
+  },
+  "lunar": {
+    "horoscope": {
+      "src": "/assets/images/cosmos/numbers_horoscope/lunarHoroscope.jpg",
+      "alt": "Demo 陰曆命盤圖"
+    },
+    "chakra": {
+      "src": "/assets/images/cosmos/numbers_horoscope/lunarchakra.png",
+      "alt": "Demo 陰曆脈輪圖"
+    }
+  }
+}

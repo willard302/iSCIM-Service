@@ -10,6 +10,9 @@ import {
   getFiveElementAdvancedCards,
   getMemberships,
   getNumberAdvancedCards,
+  getNumberCurrentHoroscopeHistory,
+  getNumberHoroscopeImages,
+  getNumberProfileMetrics,
   getPointPacks,
   getRecommendedPlaylists,
   getStoreServices,
@@ -45,6 +48,18 @@ export const getNumberAdvancedCardContent = async (_req: Request, res: Response)
 
 export const getFiveElementAdvancedCardContent = async (_req: Request, res: Response) => {
   res.status(200).json(await getFiveElementAdvancedCards());
+};
+
+export const getNumberProfileMetricContent = async (_req: Request, res: Response) => {
+  res.status(200).json(await getNumberProfileMetrics());
+};
+
+export const getNumberHoroscopeImageContent = async (_req: Request, res: Response) => {
+  res.status(200).json(await getNumberHoroscopeImages());
+};
+
+export const getNumberCurrentHoroscopeHistoryContent = async (_req: Request, res: Response) => {
+  res.status(200).json(await getNumberCurrentHoroscopeHistory());
 };
 
 export const getCountryContent = async (_req: Request, res: Response) => {

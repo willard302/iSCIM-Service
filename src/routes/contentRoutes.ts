@@ -8,6 +8,9 @@ import {
   getFiveElementAdvancedCardContent,
   getMembershipContent,
   getNumberAdvancedCardContent,
+  getNumberCurrentHoroscopeHistoryContent,
+  getNumberHoroscopeImageContent,
+  getNumberProfileMetricContent,
   getPlaylistContent,
   getPointPackContent,
   getReverseCoordinateContent,
@@ -24,6 +27,9 @@ router.get("/music/default", getDefaultMusicContent);
 router.get("/music/playlists", getPlaylistContent);
 router.get("/cosmos/numbers/advanced-cards", getNumberAdvancedCardContent);
 router.get("/cosmos/five-elements/advanced-cards", getFiveElementAdvancedCardContent);
+router.get("/numbers/profile-metrics", getNumberProfileMetricContent);
+router.get("/numbers/horoscope-images", getNumberHoroscopeImageContent);
+router.get("/numbers/current-horoscope-history", getNumberCurrentHoroscopeHistoryContent);
 router.get("/locations/countries", getCountryContent);
 router.post("/locations/cities", getCityContent);
 router.post("/locations/coordinates", getCoordinateContent);

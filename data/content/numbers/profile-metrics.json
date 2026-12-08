@@ -1,0 +1,24 @@
+{
+  "birthday": "1990-01-01",
+  "metrics": {
+    "solar": {
+      "birthNumber": 1,
+      "zodiacNumber": 10,
+      "spiritNumber": 5,
+      "destinyNumber": 4,
+      "calculatedAt": "2026-10-01T00:00:00.000Z"
+    },
+    "lunar": {
+      "birthNumber": 3,
+      "zodiacNumber": 8,
+      "spiritNumber": 7,
+      "destinyNumber": 6,
+      "calculatedAt": "2026-10-01T00:00:00.000Z"
+    },
+    "meta": {
+      "lastCalculatedAt": "2026-10-01T00:00:00.000Z",
+      "solarVersion": "demo-v1",
+      "lunarVersion": "demo-v1"
+    }
+  }
+}
