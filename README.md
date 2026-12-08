@@ -1,6 +1,6 @@
 # iSCIM-Service
 
-圖表與公開內容服務。`/api/charts` 的讀取請求（GET）公開，使用者端可直接開啟網址；建立、修改、刪除請求（POST／PUT／DELETE）只供前端專案（tsm-static-2.0）的 server 呼叫，須帶 `X-Charts-Api-Key`（`CHARTS_API_KEY`）。`/api/content` 提供活動、商城、系統音樂、推薦清單、進階卡片目錄、數字 demo 資料、demo 上傳音樂、黃金名單預設名單與地點資料，皆為公開唯讀內容。
+圖表與公開內容服務。`/api/charts` 的讀取請求（GET）公開，使用者端可直接開啟網址；建立、修改、刪除請求（POST／PUT／DELETE）只供前端專案（tsm-static-2.0）的 server 呼叫，須帶 `X-Charts-Api-Key`（`CHARTS_API_KEY`）。`/api/content` 提供活動、商城、系統音樂、推薦清單、進階卡片目錄、數字 demo 資料、demo 上傳音樂、黃金名單預設名單與地點資料，皆為公開唯讀內容。`/api/auth`、`/api/user` 為會員註冊與登入，資料存於 Postgres（見[會員與認證](#會員與認證-apiauthapiuser)）。
 
 ```bash
 npm run dev    # 本機開發
@@ -12,7 +12,7 @@ npm start      # 編譯並啟動
 
 ## 環境變數
 
-見 [.env.example](.env.example)。正式環境（`NODE_ENV=production`）必須設定 `CHARTS_API_KEY` 與 `CHART_KEY_SECRET`，`STORAGE_DIR` 須指向持久磁碟，否則重新部署後產生的圖卡會遺失。
+見 [.env.example](.env.example)。本機開發時 `npm run dev`／`npm start` 會讀取專案根目錄的 `.env`（已設定的環境變數優先）。正式環境（`NODE_ENV=production`）必須設定 `CHARTS_API_KEY`、`CHART_KEY_SECRET`、`DATABASE_URL` 與 `AUTH_SECRET`，`STORAGE_DIR` 須指向持久磁碟，否則重新部署後產生的圖卡會遺失。
 
 ## 數字圖卡組 `/api/charts/numbers`
 
@@ -102,3 +102,23 @@ storage/numbers/
 地點查詢的 POST 僅執行唯讀查詢，不會寫入資料；無效輸入回 `400`，找不到城市座標回 `404`。
 
 tsm-static-2.0 的五行進階卡片以此取圖（本人 `self` 對應 `demo-user-01`）；數字進階卡片改用上方的圖卡組。
+
+## 會員與認證 `/api/auth`、`/api/user`
+
+行為與 request／response 依前端專案 tsm-static-2.0 的 `docs/API_CONTRACTS.md`（第 1～2 章與 4.1、4.2），驗收以該專案的契約測試為準：
+
+```bash
+# 以記憶體資料庫與檔案寄件匣啟動（不會碰到 .env 的 DATABASE_URL）
+DATABASE_URL=pglite:memory MAIL_OUTBOX=file MAIL_OUTBOX_DIR=/tmp/iscim-outbox CLIENT_IP_HEADER=x-forwarded-for PORT=3001 npm start
+# 在 tsm-static-2.0 執行
+CONTRACT_BASE_URL=http://localhost:3001 CONTRACT_MAIL_OUTBOX_DIR=/tmp/iscim-outbox \
+  npx vitest run --config vitest.contract.config.ts tests/contract/auth.contract.test.ts tests/contract/user.contract.test.ts
+```
+
+目前實作：Email 註冊、登入（網頁 cookie 與 App token 兩種模式）、登出、`me`、token 換發、Email 確認信、忘記／重設密碼、`GET /api/user`、`PUT /api/user/update`、變更密碼、刪除帳號，以及 `GET /api/health`。尚未實作：Google／Apple 登入與社群帳號綁定、頭像上傳；刪除帳號只刪除本服務的帳號資料，前端專案保存的其他會員資料需由前端專案刪除。
+
+- 資料表（`accounts`、`profiles`、`auth_sessions`、`email_tokens`）定義在 `src/database/schema.ts`，server 啟動時只建立尚不存在的資料表；變更既有欄位需另外撰寫遷移。資料表欄位為 snake_case，只存在 `src/models/`，對外一律轉為 camelCase 的 `User` 等 DTO。
+- 不建立任何預設帳號；demo 與測試用帳號需另外註冊。
+- 頻率限制計數存在記憶體，重啟後歸零。
+- CORS：`/api/auth`、`/api/user`、`/api/health` 只允許 App 的 origin（`capacitor://localhost`、`https://localhost`、`http://localhost`），不開放 credentials；`/api/content`、`/api/charts` 維持任何來源。
+- 錯誤回應為 `{ statusCode, statusMessage, message, data? }`（另保留 `success: false`）。
