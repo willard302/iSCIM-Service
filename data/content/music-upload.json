@@ -1,0 +1,26 @@
+[
+  {
+    "id": "nico_001_wang_zhao_jun",
+    "title": "王昭君",
+    "intro": "歌手：任素汐",
+    "src": "/api/assets/music_custom/mymusic_01.mp3"
+  },
+  {
+    "id": "nico_002_turkish",
+    "title": "Turkish March",
+    "intro": "莫札特：第11號鋼琴奏鳴曲",
+    "src": "/api/assets/music_custom/mymusic_02.mp3"
+  },
+  {
+    "id": "nico_003_East_Wind_Breaks",
+    "title": "東風坡",
+    "intro": "周杰倫",
+    "src": "/api/assets/music_custom/mymusic_03.mp3"
+  },
+  {
+    "id": "nico_004_dont_be_confused_dont_panic",
+    "title": "不要慌太陽下山有月光",
+    "intro": "呂口口",
+    "src": "/api/assets/music_custom/mymusic_04.mp3"
+  }
+]

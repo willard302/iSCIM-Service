@@ -58,6 +58,8 @@ export const getMemberships = () => readJson("store-memberships.json");
 export const getPointPacks = () => readJson("store-point-packs.json");
 export const getStoreServices = () => readJson("store-services.json");
 export const getDefaultMusic = () => readJson("music-default.json");
+export const getUploadedMusic = () => readJson("music-upload.json");
+export const getGoldListDefaultMembers = () => readJson("gold-list-default.json");
 export const getRecommendedPlaylists = async () => ({
   numbers: await readJson("playlist-default-numbers.json"),
   fiveElements: await readJson("playlist-default-five-elements.json"),

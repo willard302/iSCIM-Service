@@ -80,6 +80,19 @@ describe("public content API", () => {
     assert.ok(history.body.length > 0);
   });
 
+  it("serves the demo uploaded music and gold list seed", async () => {
+    const [uploads, goldList] = await Promise.all([
+      request("GET", "/music/uploads"),
+      request("GET", "/gold-list/default-members"),
+    ]);
+
+    assert.equal(uploads.status, 200);
+    assert.ok(uploads.body.every((track: { id: unknown; src: unknown }) =>
+      typeof track.id === "string" && typeof track.src === "string"));
+    assert.equal(goldList.status, 200);
+    assert.ok(goldList.body.length > 0);
+  });
+
   it("serves country, city, and coordinate lookups", async () => {
     const countries = await request("GET", "/locations/countries");
     const cities = await request("POST", "/locations/cities", { country: "TW" });

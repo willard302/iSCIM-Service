@@ -6,6 +6,7 @@ import {
   getCountryContent,
   getDefaultMusicContent,
   getFiveElementAdvancedCardContent,
+  getGoldListDefaultMemberContent,
   getMembershipContent,
   getNumberAdvancedCardContent,
   getNumberCurrentHoroscopeHistoryContent,
@@ -15,6 +16,7 @@ import {
   getPointPackContent,
   getReverseCoordinateContent,
   getStoreServiceContent,
+  getUploadedMusicContent,
 } from "../controllers/contentController.js";
 
 const router = Router();
@@ -25,6 +27,8 @@ router.get("/store/point-packs", getPointPackContent);
 router.get("/store/services", getStoreServiceContent);
 router.get("/music/default", getDefaultMusicContent);
 router.get("/music/playlists", getPlaylistContent);
+router.get("/music/uploads", getUploadedMusicContent);
+router.get("/gold-list/default-members", getGoldListDefaultMemberContent);
 router.get("/cosmos/numbers/advanced-cards", getNumberAdvancedCardContent);
 router.get("/cosmos/five-elements/advanced-cards", getFiveElementAdvancedCardContent);
 router.get("/numbers/profile-metrics", getNumberProfileMetricContent);

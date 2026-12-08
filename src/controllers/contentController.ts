@@ -8,6 +8,7 @@ import {
   getCities,
   getDefaultMusic,
   getFiveElementAdvancedCards,
+  getGoldListDefaultMembers,
   getMemberships,
   getNumberAdvancedCards,
   getNumberCurrentHoroscopeHistory,
@@ -16,6 +17,7 @@ import {
   getPointPacks,
   getRecommendedPlaylists,
   getStoreServices,
+  getUploadedMusic,
 } from "../services/contentService.js";
 
 export const getActivityContent = async (_req: Request, res: Response) => {
@@ -36,6 +38,14 @@ export const getStoreServiceContent = async (_req: Request, res: Response) => {
 
 export const getDefaultMusicContent = async (_req: Request, res: Response) => {
   res.status(200).json(await getDefaultMusic());
+};
+
+export const getUploadedMusicContent = async (_req: Request, res: Response) => {
+  res.status(200).json(await getUploadedMusic());
+};
+
+export const getGoldListDefaultMemberContent = async (_req: Request, res: Response) => {
+  res.status(200).json(await getGoldListDefaultMembers());
 };
 
 export const getPlaylistContent = async (_req: Request, res: Response) => {
