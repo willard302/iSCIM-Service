@@ -115,13 +115,20 @@ CONTRACT_BASE_URL=http://localhost:3001 CONTRACT_MAIL_OUTBOX_DIR=/tmp/iscim-outb
   npx vitest run --config vitest.contract.config.ts tests/contract/auth.contract.test.ts tests/contract/user.contract.test.ts
 ```
 
-目前實作：Email 註冊、登入（網頁 cookie 與 App token 兩種模式）、登出、`me`、token 換發、Email 確認信、忘記／重設密碼、`GET /api/user`、`PUT /api/user/update`、變更密碼、刪除帳號，以及 `GET /api/health`。尚未實作：Google／Apple 登入與社群帳號綁定；頭像檔案由前端專案保存，本服務只記錄網址；刪除帳號只刪除本服務的帳號資料，前端專案保存的其他會員資料需由前端專案刪除。
+目前實作：Email 註冊、登入（網頁 cookie 與 App token 兩種模式）、登出、`me`、token 換發、Email 確認信、忘記／重設密碼、Google／Apple 登入與社群帳號綁定、`GET /api/user`、`PUT /api/user/update`、變更密碼、刪除帳號（含撤銷 Apple 授權），以及 `GET /api/health`。頭像檔案由前端專案保存，本服務只記錄網址；刪除帳號只刪除本服務的帳號資料，前端專案保存的其他會員資料需由前端專案刪除。
 
 - 資料表（`accounts`、`profiles`、`auth_sessions`、`email_tokens`）定義在 `src/database/schema.ts`，server 啟動時只建立尚不存在的資料表；變更既有欄位需另外撰寫遷移。資料表欄位為 snake_case，只存在 `src/models/`，對外一律轉為 camelCase 的 `User` 等 DTO。
 - 不建立任何預設帳號；demo 與測試用帳號需另外註冊。
 - 頻率限制計數存在記憶體，重啟後歸零。
 - CORS：`/api/auth`、`/api/user`、`/api/health` 只允許 App 的 origin（`capacitor://localhost`、`https://localhost`、`http://localhost`），不開放 credentials；`/api/content`、`/api/charts` 維持任何來源。
 - 錯誤回應為 `{ statusCode, statusMessage, message, data? }`（另保留 `success: false`）。
+
+### Google／Apple 登入
+
+- 端點：`POST /api/auth/{google,apple}` 取得授權頁網址、`GET /api/auth/callback`（Google）、`POST /api/auth/apple/callback`（Apple，form_post）、`POST /api/auth/token/{google,apple}`（App 換 token）、`POST /api/user/social-links/:provider` 與 `/complete`（綁定）。流程與帳號對應規則見前端專案 `docs/ARCHITECTURE.md` 的「Google 登入」「Apple 登入」「社群帳號綁定」。
+- 需設定 `GOOGLE_CLIENT_ID`、`GOOGLE_CLIENT_SECRET`；`APPLE_CLIENT_ID`、`APPLE_TEAM_ID`、`APPLE_KEY_ID`、`APPLE_PRIVATE_KEY`。未設定時對應端點回 `501`。
+- 回呼網址取自請求網域：前端專案轉送時為前端網域（以帶內部金鑰的 `X-Forwarded-Host` 判斷），因此 Google Cloud Console 的「已授權的重新導向 URI」與 Apple Services ID 的 Return URLs 登記前端網域，例如 `https://tsm-static-2-0.onrender.com/api/auth/callback`、`.../api/auth/apple/callback`。
+- `state` 與 verifier 以 `AUTH_SECRET` 簽成 10 分鐘有效的 JWT，不寫入資料庫；網頁版 verifier 存在 `google-oauth`／`apple-oauth` cookie。
 
 ## 內部 API `/api/internal`
 

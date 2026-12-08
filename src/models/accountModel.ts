@@ -61,6 +61,21 @@ export interface CreateAccountInput {
   emailVerifiedAt?: string | null;
 }
 
+export type OAuthProvider = "google" | "apple";
+
+// 欄位名稱只來自此對照表，不會由使用者輸入組成 SQL
+const OAUTH_COLUMNS = {
+  google: { sub: "google_sub", email: "google_email" },
+  apple: { sub: "apple_sub", email: "apple_email" },
+} as const satisfies Record<OAuthProvider, { sub: string; email: string }>;
+
+export interface CreateOAuthAccountInput {
+  id: string;
+  email: string;
+  provider: OAuthProvider;
+  sub: string;
+}
+
 export const accountModel = {
   findById(accountId: string) {
     if (!isUuid(accountId)) return Promise.resolve(null);
@@ -123,6 +138,79 @@ export const accountModel = {
       if (isUniqueViolation(error)) return false;
       throw error;
     }
+  },
+
+  findByOAuthSub(provider: OAuthProvider, sub: string) {
+    return findOne(`SELECT * FROM accounts WHERE ${OAUTH_COLUMNS[provider].sub} = $1`, [sub]);
+  },
+
+  /** 只以第三方登入建立、沒有密碼的帳號，Email 視為已驗證；Email 或第三方帳號已被使用時回傳 null */
+  createOAuth(input: CreateOAuthAccountInput) {
+    const columns = OAUTH_COLUMNS[input.provider];
+    return findOne(
+      `INSERT INTO accounts (id, email, password_hash, email_verified_at, ${columns.sub}, ${columns.email})
+       VALUES ($1, $2, NULL, now(), $3, $2)
+       ON CONFLICT DO NOTHING
+       RETURNING *`,
+      [input.id, input.email, input.sub],
+    );
+  },
+
+  /**
+   * 綁定第三方帳號，已綁定時更新其信箱。帳號不存在、已綁定同平台的其他帳號，
+   * 或該第三方帳號已綁定其他帳號時回傳 false
+   */
+  async linkOAuthSub(accountId: string, provider: OAuthProvider, sub: string, email: string) {
+    const columns = OAUTH_COLUMNS[provider];
+    try {
+      return await updateOne(
+        `UPDATE accounts SET ${columns.sub} = $2, ${columns.email} = $3, updated_at = now()
+         WHERE id = $1 AND (${columns.sub} IS NULL OR ${columns.sub} = $2) RETURNING id`,
+        [accountId, sub, email],
+      );
+    } catch (error) {
+      if (isUniqueViolation(error)) return false;
+      throw error;
+    }
+  },
+
+  /**
+   * 以第三方登入已驗證的同一 Email 綁定既有帳號，並將 Email 標記為已驗證。
+   * 帳號 Email 先前未驗證時，密碼可能是他人冒用此 Email 註冊時設定的，因此一併清除（`passwordCleared`）。
+   * 綁定失敗的條件與 `linkOAuthSub` 相同，回傳 null
+   */
+  async linkOAuthSubByVerifiedEmail(accountId: string, provider: OAuthProvider, sub: string, email: string) {
+    const columns = OAUTH_COLUMNS[provider];
+    try {
+      const { rows: [row] } = await query<AccountRow & { password_cleared: boolean }>(
+        `WITH target AS (
+           SELECT id, (password_hash IS NOT NULL AND email_verified_at IS NULL) AS password_cleared
+           FROM accounts
+           WHERE id = $1 AND email = $3 AND (${columns.sub} IS NULL OR ${columns.sub} = $2)
+         )
+         UPDATE accounts AS account
+         SET ${columns.sub} = $2,
+             ${columns.email} = $3,
+             password_hash = CASE WHEN target.password_cleared THEN NULL ELSE account.password_hash END,
+             email_verified_at = COALESCE(account.email_verified_at, now()),
+             updated_at = now()
+         FROM target
+         WHERE account.id = target.id
+         RETURNING account.*, target.password_cleared`,
+        [accountId, sub, email],
+      );
+      return row ? { account: toRecord(row), passwordCleared: row.password_cleared } : null;
+    } catch (error) {
+      if (isUniqueViolation(error)) return null;
+      throw error;
+    }
+  },
+
+  updateAppleRefreshToken(accountId: string, refreshToken: string) {
+    return updateOne(
+      "UPDATE accounts SET apple_refresh_token = $2, updated_at = now() WHERE id = $1 RETURNING id",
+      [accountId, refreshToken],
+    );
   },
 
   /** 會員資料、session 與信件 token 由資料表的 ON DELETE CASCADE 一併刪除 */

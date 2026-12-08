@@ -2,7 +2,7 @@ import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypt
 import bcrypt from "bcryptjs";
 import jwt, { type JwtPayload } from "jsonwebtoken";
 import { getAuthSecret } from "../config/auth.js";
-import { accountModel, type AccountRecord } from "../models/accountModel.js";
+import { accountModel, type AccountRecord, type OAuthProvider } from "../models/accountModel.js";
 import { authSessionModel, type AuthSessionRecord } from "../models/authSessionModel.js";
 import { profileModel, type ProfileUpdate } from "../models/profileModel.js";
 import type { AuthSession, LinkedAccounts, SocialProvider, User } from "../types/user.js";
@@ -15,6 +15,7 @@ import {
   issueConfirmationPending,
   sendVerificationEmail,
 } from "./accountEmailService.js";
+import { appleOAuthClient } from "./appleOAuthClient.js";
 import { buildPublicUser, createProfile, ensureProfile } from "./profileService.js";
 
 const SESSION_COOKIE = "auth-session";
@@ -357,14 +358,95 @@ export const updateSignedInProfile = async (
   return withAccountState(buildPublicUser(profile), nextAccount);
 };
 
+/** 第三方登入（Google、Apple）驗證後的身分；name 只在建立新帳號時使用 */
+export interface OAuthIdentity {
+  subject: string;
+  email: string;
+  emailVerified: boolean;
+  name: string | null;
+}
+
+const OAUTH_PROVIDER_LABELS: Record<OAuthProvider, string> = {
+  google: "Google",
+  apple: "Apple",
+};
+
+/** 依第三方帳號 ID 找帳號；尚未綁定時，以已驗證的 Email 綁定既有帳號或建立新帳號 */
+const findOrCreateOAuthAccount = async (provider: OAuthProvider, identity: OAuthIdentity): Promise<AccountRecord> => {
+  const email = normalizeEmail(identity.email);
+  const linkedAccount = await accountModel.findByOAuthSub(provider, identity.subject);
+  if (linkedAccount) {
+    // 每次登入更新社群信箱，供帳號安全頁顯示
+    await accountModel.linkOAuthSub(linkedAccount.id, provider, identity.subject, email);
+    return linkedAccount;
+  }
+
+  const label = OAUTH_PROVIDER_LABELS[provider];
+  if (!identity.emailVerified) throw new HttpError(403, `${label} account email is not verified.`);
+
+  const existingAccount = await accountModel.findByEmail(email);
+  if (existingAccount) {
+    const linked = await accountModel.linkOAuthSubByVerifiedEmail(existingAccount.id, provider, identity.subject, email);
+    if (!linked) throw new HttpError(409, `This email is linked to another ${label} account.`);
+    // Email 未驗證的密碼帳號可能是他人先冒用此 Email 註冊：清除密碼後，也撤銷以該密碼登入的所有 session
+    if (linked.passwordCleared) await authSessionModel.deleteByAccountId(existingAccount.id);
+    return linked.account;
+  }
+
+  const account = await accountModel.createOAuth({ id: randomUUID(), email, provider, sub: identity.subject });
+  // 檢查後到建立前，同一 Email 或第三方帳號被搶先使用
+  if (!account) throw new HttpError(409, "This email is already registered.");
+
+  await createProfile({ userId: account.id, email, name: identity.name ?? email });
+  return account;
+};
+
+/**
+ * 第三方驗證完成後登入：瀏覽器寫入 cookie（session 為 null），App（token 模式）回傳 token。
+ * Apple 每次登入都保存最新的 refresh token，刪除帳號時用來撤銷授權
+ */
+export const signInWithOAuth = async (
+  ctx: HttpContext,
+  provider: OAuthProvider,
+  identity: OAuthIdentity,
+  appleRefreshToken?: string | null,
+) => {
+  const account = await findOrCreateOAuthAccount(provider, identity);
+  if (appleRefreshToken) await accountModel.updateAppleRefreshToken(account.id, appleRefreshToken);
+
+  const user = await buildSignedInUser(account);
+  const session = await startSession(ctx, account.id);
+  return { user, session };
+};
+
+/** 把第三方帳號綁定到會員自己的帳號，不變更登入身分與帳號 Email */
+export const linkOAuthAccount = async (
+  accountId: string,
+  provider: OAuthProvider,
+  identity: Pick<OAuthIdentity, "subject" | "email">,
+  appleRefreshToken?: string | null,
+) => {
+  if (!await accountModel.linkOAuthSub(accountId, provider, identity.subject, normalizeEmail(identity.email))) {
+    throw new HttpError(409, `This ${OAUTH_PROVIDER_LABELS[provider]} account cannot be linked.`);
+  }
+  if (appleRefreshToken) await accountModel.updateAppleRefreshToken(accountId, appleRefreshToken);
+};
+
 /**
  * 刪除登入中的帳號：輸入的 Email 必須與帳號相同（不分大小寫）。
- * 會員資料、所有裝置的 session 與信件 token 一併刪除。
+ * 會員資料、所有裝置的 session 與信件 token 一併刪除，並撤銷 Apple 授權（若有綁定）。
  */
 export const deleteSignedInAccount = async (ctx: HttpContext, account: AccountRecord, confirmationEmail: string) => {
   // 不相符時回 400 而不是 401，避免前端誤判為登出
   if (normalizeEmail(confirmationEmail) !== account.email) {
     throw new HttpError(400, "Email does not match the account.");
+  }
+
+  // 撤銷失敗（Apple 暫時無法連線、已移除 Apple 憑證）不阻擋刪除帳號
+  if (account.appleRefreshToken) {
+    await appleOAuthClient.revokeRefreshToken(account.appleRefreshToken).catch((error) => {
+      console.error("[deleteSignedInAccount] Apple token revocation failed:", error);
+    });
   }
 
   await accountModel.deleteById(account.id);

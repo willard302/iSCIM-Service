@@ -13,6 +13,7 @@ import {
   signUp,
   verifyConfirmation,
 } from "../controllers/authController.js";
+import { appleCallback, googleCallback, signInWithNativeCode, startSignIn } from "../controllers/oauthController.js";
 
 const router = Router();
 
@@ -29,5 +30,11 @@ router.post("/confirmation/resend", resendConfirmation);
 router.post("/confirmation/verify", verifyConfirmation);
 router.post("/password/forgot", forgotPassword);
 router.post("/password/reset", resetForgottenPassword);
+router.post("/google", startSignIn("google"));
+router.get("/callback", googleCallback);
+router.post("/token/google", signInWithNativeCode("google"));
+router.post("/apple", startSignIn("apple"));
+router.post("/apple/callback", appleCallback);
+router.post("/token/apple", signInWithNativeCode("apple"));
 
 export default router;

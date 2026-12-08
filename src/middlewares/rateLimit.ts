@@ -16,6 +16,14 @@ const RATE_LIMITS: Record<string, { limit: number; windowMs: number }> = {
   "/api/auth/confirmation/verify": { limit: 20, windowMs: 5 * MINUTE },
   "/api/auth/password/forgot": { limit: 5, windowMs: 15 * MINUTE },
   "/api/auth/password/reset": { limit: 10, windowMs: 5 * MINUTE },
+  "/api/auth/google": { limit: 20, windowMs: 5 * MINUTE },
+  "/api/auth/token/google": { limit: 10, windowMs: 5 * MINUTE },
+  "/api/auth/apple": { limit: 20, windowMs: 5 * MINUTE },
+  "/api/auth/token/apple": { limit: 10, windowMs: 5 * MINUTE },
+  "/api/user/social-links/google": { limit: 20, windowMs: 5 * MINUTE },
+  "/api/user/social-links/google/complete": { limit: 10, windowMs: 5 * MINUTE },
+  "/api/user/social-links/apple": { limit: 20, windowMs: 5 * MINUTE },
+  "/api/user/social-links/apple/complete": { limit: 10, windowMs: 5 * MINUTE },
 };
 
 interface RateLimitWindow {
