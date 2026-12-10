@@ -223,6 +223,13 @@ describe("in-app purchases", () => {
 
     const currency = await request("GET", "/api/store/transactions", { token: member.token });
     assert.deepEqual(currency.body.map((item: { type: string; level: string }) => [item.type, item.level]), [["membership", "premium"], ["membership", "premium"]]);
+
+    // 限期方案期間升級為終身黃金會員
+    appleTransaction("2000000007", "cc.iscim.app.gold_lifetime", member.id);
+    const gold = await purchase(member.token, { store: "app_store", productId: "cc.iscim.app.gold_lifetime", transactionId: "2000000007" });
+    assert.equal(gold.status, 200, JSON.stringify(gold.body));
+    assert.equal(gold.body.level, "gold");
+    assert.equal(gold.body.levelExpiresAt, undefined);
   });
 
   it("does not downgrade and rolls back when the level is already active", async () => {
@@ -234,6 +241,18 @@ describe("in-app purchases", () => {
     // 入帳失敗時不保留佔用，App 之後可重送
     assert.equal((await purchase(gold.token, { store: "app_store", productId: "cc.iscim.app.premium_year", transactionId: "2000000006" })).body.data, undefined);
     assert.equal((await request("GET", "/api/auth/me", { token: gold.token })).body.points, 0);
+  });
+
+  it("upgrades to a lifetime gold plan with reward points", async () => {
+    for (const level of [undefined, "premium"]) {
+      const member = await createMember(level ? { level } : {});
+      const id = `30000000${level ?? "free"}`;
+      appleTransaction(id, "cc.iscim.app.gold_lifetime", member.id);
+      const response = await purchase(member.token, { store: "app_store", productId: "cc.iscim.app.gold_lifetime", transactionId: id });
+      assert.equal(response.status, 200, JSON.stringify(response.body));
+      assert.equal(response.body.level, "gold");
+      assert.equal(response.body.rewardPoints, 50000);
+    }
   });
 
   it("returns 501 when Google Play is not configured", async () => {

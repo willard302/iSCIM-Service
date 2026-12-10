@@ -4,6 +4,7 @@ import { getMemberships, getPointPacks, getStoreServices } from "../services/con
 import { unlockServices } from "../services/serviceUnlockService.js";
 import { completeIapPurchase, completeMembershipQuestionnaire, listCurrencyTransactions } from "../services/storeService.js";
 import { findOwnUnlockedFeatureIds } from "../services/unlockedFeatures.js";
+import { HttpError } from "../utils/httpError.js";
 
 const signedInUser = (req: Request, res: Response) => requireSignedInUser({ req, res });
 
@@ -33,8 +34,18 @@ export const postMembershipQuestionnaire = async (req: Request, res: Response) =
   res.json(await completeMembershipQuestionnaire(String((await signedInUser(req, res)).id)));
 };
 
+/** 入帳被拒時記錄原因（不含會員資料與交易憑證），App 只會顯示「暫時無法入帳」 */
 export const postIapPurchase = async (req: Request, res: Response) => {
-  res.json(await completeIapPurchase(String((await signedInUser(req, res)).id), req.body));
+  const accountId = String((await signedInUser(req, res)).id);
+  try {
+    res.json(await completeIapPurchase(accountId, req.body));
+  } catch (error) {
+    if (error instanceof HttpError) {
+      const { store, productId } = (req.body ?? {}) as { store?: unknown; productId?: unknown };
+      console.warn(`[iapPurchase] rejected ${error.statusCode} ${error.message} store=${String(store)} product=${String(productId)}`);
+    }
+    throw error;
+  }
 };
 
 export const getCurrencyTransactions = async (req: Request, res: Response) => {
