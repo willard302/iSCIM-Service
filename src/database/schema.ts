@@ -199,4 +199,12 @@ CREATE TABLE IF NOT EXISTS chakra_energy_detections (
   completed_at timestamptz NOT NULL
 );
 CREATE INDEX IF NOT EXISTS chakra_energy_detections_account_idx ON chakra_energy_detections (account_id, subject_id, completed_at DESC);
+
+-- 會員上傳的頭像；profiles.avatar 存放指向此圖的網址（/api/assets/avatar/:id）
+CREATE TABLE IF NOT EXISTS avatars (
+  account_id uuid PRIMARY KEY REFERENCES accounts (id) ON DELETE CASCADE,
+  content_type text NOT NULL,
+  data bytea NOT NULL,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
 `;

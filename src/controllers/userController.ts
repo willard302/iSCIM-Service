@@ -7,6 +7,9 @@ import {
   requireAuthenticatedAccount,
   updateSignedInProfile,
 } from "../services/authService.js";
+import { AVATAR_MAX_BYTES, deleteAvatar, uploadAvatar } from "../services/avatarService.js";
+import { deleteUserCharts } from "../services/numberChartsService.js";
+import { readFormData } from "../utils/multipart.js";
 import { GENDER_TO_DB, type Gender, type Tag } from "../types/user.js";
 import { HttpError } from "../utils/httpError.js";
 import {
@@ -118,5 +121,29 @@ export const deleteUser = async (req: Request, res: Response) => {
   if (!email) throw new HttpError(400, "Email is required.");
 
   await deleteSignedInAccount({ req, res }, account, email);
+  // 頭像隨帳號一併刪除（外鍵）；數字圖卡存於磁碟，另外刪除，失敗不影響帳號刪除
+  await deleteUserCharts(account.id).catch((error) => {
+    console.error("[deleteUser] Unable to delete number charts:", error);
+  });
   res.status(204).end();
+};
+
+/** multipart：`file`（image/*，≤5 MB）；回傳 `{ avatar }`，為帶版本參數的相對網址 */
+export const postAvatar = async (req: Request, res: Response) => {
+  const account = await requireAuthenticatedAccount({ req, res });
+  const file = (await readFormData(req))?.get("file");
+
+  if (!(file instanceof File) || !file.size || !file.name) throw new HttpError(400, "Avatar image is required.");
+  if (file.type && !file.type.startsWith("image/")) throw new HttpError(400, "Avatar must be an image file.");
+  if (file.size > AVATAR_MAX_BYTES) throw new HttpError(400, "Avatar image must not exceed 5 MB.");
+
+  res.json(await uploadAvatar(account.id, {
+    contentType: file.type || "image/jpeg",
+    data: new Uint8Array(await file.arrayBuffer()),
+  }));
+};
+
+export const removeAvatar = async (req: Request, res: Response) => {
+  const account = await requireAuthenticatedAccount({ req, res });
+  res.json(await deleteAvatar(account.id));
 };

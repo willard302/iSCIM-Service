@@ -5,7 +5,7 @@ import { isInternalRequest } from "./internalKey.js";
 
 const MINUTE = 60 * 1000;
 
-/** 公開的認證端點會執行 bcrypt、建立帳號或寄信，限制同一 IP 的請求次數（契約 1.3） */
+/** 公開的認證端點會執行 bcrypt、建立帳號或寄信，限制同一 IP 的請求次數（契約 1.3）；試算端點同樣限流 */
 const RATE_LIMITS: Record<string, { limit: number; windowMs: number }> = {
   "/api/auth/signin": { limit: 10, windowMs: 5 * MINUTE },
   "/api/auth/token": { limit: 10, windowMs: 5 * MINUTE },
@@ -24,6 +24,9 @@ const RATE_LIMITS: Record<string, { limit: number; windowMs: number }> = {
   "/api/user/social-links/google/complete": { limit: 10, windowMs: 5 * MINUTE },
   "/api/user/social-links/apple": { limit: 20, windowMs: 5 * MINUTE },
   "/api/user/social-links/apple/complete": { limit: 10, windowMs: 5 * MINUTE },
+  // 試算會產生圖卡，限制同一 IP 的請求次數避免被濫用
+  "/api/numbers/calculate": { limit: 30, windowMs: 5 * MINUTE },
+  "/api/numbers/advanced-cards/calculate": { limit: 30, windowMs: 5 * MINUTE },
 };
 
 interface RateLimitWindow {

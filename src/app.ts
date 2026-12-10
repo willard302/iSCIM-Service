@@ -3,13 +3,18 @@ import cors from 'cors';
 import { errorHandler } from './middlewares/error.js';
 import { requireChartsApiKey } from './middlewares/apiKey.js';
 import { authRateLimit } from './middlewares/rateLimit.js';
+import assetRoutes from './routes/assetRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import chakraDetectionRoutes from './routes/chakraDetectionRoutes.js';
 import chartsRoutes from './routes/chartsRoutes.js';
 import contentRoutes from './routes/contentRoutes.js';
+import { getActivityContent } from './controllers/contentController.js';
+import cosmosRoutes from './routes/cosmosRoutes.js';
 import goldListRoutes from './routes/goldListRoutes.js';
 import internalRoutes from './routes/internalRoutes.js';
+import locationsRoutes from './routes/locationsRoutes.js';
 import musicRoutes from './routes/musicRoutes.js';
+import numbersRoutes from './routes/numbersRoutes.js';
 import pointsRoutes from './routes/pointsRoutes.js';
 import storeRoutes from './routes/storeRoutes.js';
 import userRoutes from './routes/userRoutes.js';
@@ -37,7 +42,12 @@ const appCors = cors({
 // 路由
 app.use('/api/content', publicCors, contentRoutes);
 app.use('/api/charts', publicCors, requireChartsApiKey, chartsRoutes);
-const MEMBER_API_PATHS = ['/api/health', '/api/auth', '/api/user', '/api/music', '/api/points', '/api/store', '/api/gold-list', '/api/chakra-detection'];
+// 頭像與公開素材（圖片、音樂）
+app.use('/api/assets', publicCors, assetRoutes);
+const MEMBER_API_PATHS = [
+  '/api/health', '/api/auth', '/api/user', '/api/music', '/api/points', '/api/store', '/api/gold-list',
+  '/api/chakra-detection', '/api/numbers', '/api/cosmos', '/api/locations', '/api/activities',
+];
 app.use(MEMBER_API_PATHS, appCors);
 app.use(authRateLimit);
 app.get('/api/health', (_req, res) => {
@@ -50,6 +60,10 @@ app.use('/api/points', pointsRoutes);
 app.use('/api/store', storeRoutes);
 app.use('/api/gold-list', goldListRoutes);
 app.use('/api/chakra-detection', chakraDetectionRoutes);
+app.use('/api/numbers', numbersRoutes);
+app.use('/api/cosmos', cosmosRoutes);
+app.use('/api/locations', locationsRoutes);
+app.get('/api/activities', getActivityContent);
 // 只給前端專案 server 呼叫，不開放瀏覽器跨網域存取
 app.use('/api/internal', internalRoutes);
 

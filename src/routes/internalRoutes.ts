@@ -1,4 +1,4 @@
-import { Router } from "express";
+import express, { Router } from "express";
 import {
   findProfile,
   findProfilesByIds,
@@ -6,6 +6,7 @@ import {
   getProfile,
   getUnlocks,
   getUser,
+  importAvatarFile,
   importLegacyData,
   updateAvatar,
   updateMembership,
@@ -23,6 +24,7 @@ router.get("/profiles/:id", getProfile);
 router.put("/profiles/:id/membership", updateMembership);
 router.post("/profiles/:id/points", updatePoints);
 router.put("/profiles/:id/avatar", updateAvatar);
+router.put("/profiles/:id/avatar-file", express.raw({ type: "image/*", limit: "8mb" }), importAvatarFile);
 router.get("/users/:id", getUser);
 router.get("/users/:id/unlocks", getUnlocks);
 router.get("/users/:id/gold-list/members/:memberId", getGoldListMember);

@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { profileModel, type ProfileRecord } from "../models/profileModel.js";
 import { getUserById } from "../services/authService.js";
+import { AVATAR_MAX_BYTES, importLegacyAvatar } from "../services/avatarService.js";
 import { getListedMemberWithUnlocks } from "../services/goldListService.js";
 import { importLegacyRecords } from "../services/legacyImportService.js";
 import { findMemberUnlockedFeatureIds, findOwnUnlockedFeatureIds } from "../services/unlockedFeatures.js";
@@ -79,7 +80,7 @@ export const updatePoints = async (req: Request, res: Response) => {
   res.json({ updated: await profileModel.updatePointsIfUnchanged(readId(req), expectedPoints, nextPoints) });
 };
 
-/** Body `{ avatar: string | null }`；頭像檔案由前端專案保存，此處只記錄網址 */
+/** Body `{ avatar: string | null }`：只記錄網址（頭像檔案由 `POST /api/user/avatar` 上傳） */
 export const updateAvatar = async (req: Request, res: Response) => {
   const avatar = req.body?.avatar === null ? null : readString(req.body, "avatar");
   if (avatar === undefined) throw new HttpError(400, "avatar must be a string or null.");
@@ -110,4 +111,20 @@ export const getGoldListMember = async (req: Request, res: Response) => {
 /** Body `{ dataset, records }`：匯入前端專案 `.data/*.json` 的舊資料，可重複執行；回傳 `{ imported, skipped }` */
 export const importLegacyData = async (req: Request, res: Response) => {
   res.json(await importLegacyRecords(req.body?.dataset, req.body?.records));
+};
+
+/**
+ * 匯入前端專案保存的舊頭像：body 為圖檔本身、Content-Type 為圖片類型；已有頭像時不覆蓋。
+ * 回傳 `{ imported }`；會員不存在時 404。
+ */
+export const importAvatarFile = async (req: Request, res: Response) => {
+  const contentType = req.get("content-type") ?? "";
+  if (!contentType.startsWith("image/") || !Buffer.isBuffer(req.body) || req.body.length === 0) {
+    throw new HttpError(400, "An image body is required.");
+  }
+  if (req.body.length > AVATAR_MAX_BYTES) throw new HttpError(400, "Avatar image must not exceed 5 MB.");
+
+  const result = await importLegacyAvatar(readId(req), { contentType, data: new Uint8Array(req.body) });
+  if (!result) throw new HttpError(404, "User profile not found.");
+  res.json(result);
 };

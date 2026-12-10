@@ -28,7 +28,7 @@ npm start      # 編譯並啟動
 | `POST /calculations` | Body `{ birthDate, birthTime?, gender?, cardIds? }` | 同上 |
 | `PUT /users/:userId` | Body 同上 | 同上 |
 | `DELETE /users/:userId` | 無 | `204`（帳號刪除時呼叫，不存在也回 `204`） |
-| `GET /sets/:setId/:fileName` | 無 | 圖檔；不在該組 manifest 中時 `404` |
+| `GET /sets/:setId/:fileName` | `user-` 圖卡組需 Query `exp`、`sig`（卡片 API 發出的簽章） | 圖檔；簽章無效或過期 `403`，不在該組 manifest 中時 `404` |
 
 ```ts
 interface NumberChartSetResult {
@@ -43,7 +43,7 @@ interface NumberChartSetResult {
 - `today` 的日期依使用者裝置時區判定，只接受與 UTC 今日相差一天以內的日期。
 - `cardIds` 省略時為全部；未知的 ID 回 `400`。只產生被要求的卡片，之後要求新卡片時才補產生，因此前端只為已解鎖的會員要求付費卡片。
 - 同一個圖卡組的請求依序處理，同時多個相同輸入只產生一次。
-- 同一個圖卡網址的內容不會改變（`Cache-Control: immutable`）。
+- 同一個圖卡網址的內容不會改變：`today`、`calculation` 為 `public, max-age=86400, immutable`；`user` 為 `private, max-age=<簽章剩餘秒數>`。
 - 過期清理在啟動時與每小時執行一次（`services/numberChartCleanup.ts`）。
 
 儲存結構：
@@ -74,10 +74,11 @@ storage/numbers/
 | `GET /api/charts` | `{ success, result: { scope, memberId?, category, fileName, url }[] }` |
 | `GET /api/charts/:scope/:category/:fileName` | 圖檔；不存在時 `404` |
 | `GET /api/charts/gold-list/:memberId/:category/:fileName` | 黃金名單圖檔；不存在時 `404` |
+| `GET /api/charts/five-elements/:scope/:fileName` | 五行進階卡片的圖（`scope`：`self`／`today`／`calculation`，`self` 目前使用 `demo-user-01` 的圖）；只被付費卡片使用的圖需 Query `exp`、`sig`（`403`），沒有卡片使用的圖 `404` |
 
 ## 公開內容 `/api/content`
 
-內容 JSON 與地點索引保存在 `data/content/`，Nuxt 後端只透過 server-side repository 呼叫這些 endpoint；瀏覽器與 App 仍只呼叫 Nuxt 的 `/api/*`。
+內容 JSON 與地點索引保存在 `data/content/`。前端與 App 使用的是同一份資料的前端契約版本（`/api/numbers`、`/api/locations`、`/api/activities` 等，見下方）。
 
 | 方法與路徑 | Request | Response |
 | --- | --- | --- |
@@ -93,7 +94,7 @@ storage/numbers/
 | `GET /api/content/cosmos/five-elements/advanced-cards` | 無 | 五行進階卡片目錄 |
 | `GET /api/content/numbers/profile-metrics` | 無 | 數字指標（demo 固定值，尚未依生日計算） |
 | `GET /api/content/numbers/horoscope-images` | 無 | 陽曆／陰曆命盤與脈輪圖（demo，所有人相同） |
-| `GET /api/content/numbers/current-horoscope-history` | 無 | 流年命盤歷史紀錄全集（demo；分頁與日期篩選由 Nuxt 處理） |
+| `GET /api/content/numbers/current-horoscope-history` | 無 | 流年命盤歷史紀錄全集（demo；分頁與日期篩選見 `/api/numbers/current-horoscope-history`） |
 | `GET /api/content/locations/countries` | 無 | 國家選項 |
 | `POST /api/content/locations/cities` | `{ country }` | `{ cities }` |
 | `POST /api/content/locations/coordinates` | `{ country, city }` | 城市名稱與座標 |
@@ -115,12 +116,12 @@ CONTRACT_BASE_URL=http://localhost:3001 CONTRACT_MAIL_OUTBOX_DIR=/tmp/iscim-outb
   npx vitest run --config vitest.contract.config.ts tests/contract/auth.contract.test.ts tests/contract/user.contract.test.ts
 ```
 
-目前實作：Email 註冊、登入（網頁 cookie 與 App token 兩種模式）、登出、`me`、token 換發、Email 確認信、忘記／重設密碼、Google／Apple 登入與社群帳號綁定、`GET /api/user`、`PUT /api/user/update`、變更密碼、刪除帳號（含撤銷 Apple 授權），以及 `GET /api/health`。頭像檔案由前端專案保存，本服務只記錄網址；刪除帳號只刪除本服務的帳號資料，前端專案保存的其他會員資料需由前端專案刪除。
+目前實作：Email 註冊、登入（網頁 cookie 與 App token 兩種模式）、登出、`me`、token 換發、Email 確認信、忘記／重設密碼、Google／Apple 登入與社群帳號綁定、`GET /api/user`、`PUT /api/user/update`、變更密碼、刪除帳號（含撤銷 Apple 授權），以及 `GET /api/health`。頭像上傳見[數字、五行、地點、活動與素材](#數字五行地點活動與素材)；刪除帳號時本服務保存的會員資料（含頭像與圖卡）一併刪除。
 
 - 資料表（`accounts`、`profiles`、`auth_sessions`、`email_tokens`）定義在 `src/database/schema.ts`，server 啟動時只建立尚不存在的資料表；變更既有欄位需另外撰寫遷移。資料表欄位為 snake_case，只存在 `src/models/`，對外一律轉為 camelCase 的 `User` 等 DTO。
 - 不建立任何預設帳號；demo 與測試用帳號需另外註冊。
 - 頻率限制計數存在記憶體，重啟後歸零。
-- CORS：`/api/auth`、`/api/user`、`/api/health` 只允許 App 的 origin（`capacitor://localhost`、`https://localhost`、`http://localhost`），不開放 credentials；`/api/content`、`/api/charts` 維持任何來源。
+- CORS：`/api/auth`、`/api/user`、`/api/health` 等會員與前端 API 只允許 App 的 origin（`capacitor://localhost`、`https://localhost`、`http://localhost`），不開放 credentials；`/api/content`、`/api/charts`、`/api/assets` 維持任何來源。
 - 錯誤回應為 `{ statusCode, statusMessage, message, data? }`（另保留 `success: false`）。
 
 ### Google／Apple 登入
@@ -154,6 +155,28 @@ CONTRACT_BASE_URL=http://localhost:3001 CONTRACT_MAIL_OUTBOX_DIR=/tmp/iscim-outb
 
 App 內購買入帳會向 Apple／Google 確認交易，需設定 `APP_STORE_*`（App Store Server API 金鑰）與 `GOOGLE_PLAY_*`（service account）；未設定時該商店回 `501`。
 
+## 數字、五行、地點、活動與素材
+
+與前端專案相同的契約（前端專案原樣轉送；App 可直接呼叫）：
+
+| 路徑 | 權限 | 說明 |
+| --- | --- | --- |
+| `GET /api/numbers/profile`、`/horoscope-images`、`/current-horoscope-history` | 無 | demo 數字指標、命盤與流年歷史（分頁 10 筆、`date?`、`offset?`） |
+| `POST /api/numbers/calculate` | 無（同一 IP 每 5 分鐘 30 次） | 依輸入回傳數字指標 |
+| `GET /api/numbers/advanced-cards` | 無 | 本人數字進階卡片；登入且已設定生日時產生 `user` 圖卡組，付費圖為簽章網址 |
+| `GET /api/numbers/advanced-cards/today?date=` | 無 | 今日圖卡（日期只接受 UTC 今日前後一天），付費卡片一律鎖住 |
+| `POST /api/numbers/advanced-cards/calculate` | 無（同一 IP 每 5 分鐘 30 次） | 試算圖卡，付費卡片一律鎖住 |
+| `GET /api/cosmos/five-elements/advanced-cards?scope=` | 無 | 五行進階卡片，`scope` 預設 `self` |
+| `GET /api/gold-list/members/:memberId/analysis` | gold 以上 | 黃金名單成員的數字與五行卡片（依擁有者替該成員解鎖的服務） |
+| `GET /api/locations/countries`、`POST /cities`、`/coordinates`、`/reverse` | 無 | 與 `/api/content/locations/*` 相同 |
+| `GET /api/activities` | 無 | 與 `/api/content/activities` 相同 |
+| `POST`／`DELETE /api/user/avatar` | 登入 | 上傳（multipart `file`，image/*，≤5 MB）／刪除頭像；回傳 `{ avatar }` |
+| `GET /api/assets/:bucket/*` | 無 | `avatar` 由 `avatars` 資料表讀取；`numbers`、`five_elements`、`music_*` 代理 Supabase Storage 的公開網址（支援 `Range`） |
+
+- 未解鎖的卡片不回傳 `imageUrl`、`crashHesitation`；付費卡片的 `imageUrl` 為簽章網址（以 `AUTH_SECRET` 簽署，有效 10～20 分鐘），App 以 CSS 載圖、帶不了 Authorization header，因此以網址授權。
+- 頭像存於資料庫（`avatars`，刪除帳號時一併刪除），不需持久磁碟；會員資料的 `avatar` 為 `/api/assets/avatar/<id>?v=<時間戳>`。
+- 刪除帳號時同時刪除會員的 `user` 圖卡組。
+
 ## 內部 API `/api/internal`
 
 供前端專案 tsm-static-2.0 的 server 呼叫（server-to-server，不開放 CORS），需帶 `X-Internal-Api-Key`（與 `INTERNAL_API_KEY` 相同）；正式環境未設定金鑰時一律回 `503`，本機開發未設定時不檢查。
@@ -161,10 +184,11 @@ App 內購買入帳會向 Apple／Google 確認交易，需設定 `APP_STORE_*`�
 - `GET /profiles?email=` 或 `?inviteCode=`、`GET /profiles/:id`、`POST /profiles/batch`（`{ ids }`）：讀取會員資料（含點數、等級）
 - `PUT /profiles/:id/membership`（`{ level, levelExpiresAt, levelFallback }`）：變更會員等級
 - `POST /profiles/:id/points`（`{ expectedPoints, nextPoints }` → `{ updated }`）：餘額仍為 `expectedPoints` 時才寫入
-- `PUT /profiles/:id/avatar`（`{ avatar }`）：更新頭像網址（檔案仍存於前端專案）
+- `PUT /profiles/:id/avatar`（`{ avatar }`）：更新頭像網址
+- `PUT /profiles/:id/avatar-file`（body 為圖檔，`Content-Type: image/*` → `{ imported }`）：匯入前端專案保存的舊頭像；已有頭像時不覆蓋，會員不存在時 `404`
 - `GET /users/:id`：與 `/api/auth/me` 相同形狀的 `User`
-- `GET /users/:id/unlocks`（→ `{ featureIds, members }`）：本人與替黃金名單成員解鎖的服務（前端專案產生進階分析卡片用）
+- `GET /users/:id/unlocks`（→ `{ featureIds, members }`）：本人與替黃金名單成員解鎖的服務
 - `GET /users/:id/gold-list/members/:memberId`：黃金名單成員（含 `unlockedFeatureIds`），不在名單中時 `404`
 - `POST /legacy-import`（`{ dataset, records }` → `{ imported, skipped }`）：匯入前端專案 `.data/*.json` 的舊資料（點數流水帳、解鎖、黃金名單、抽獎、App 內購買、脈輪檢測、音樂清單與預約）；可重複執行，已存在的資料不覆蓋，查無會員的紀錄略過
 
-帶正確金鑰的請求，`X-Client-IP`（限流的來源 IP）與 `X-Frontend-Origin`（OAuth 回呼與信件連結的網域）才會被採信；前端專案轉送 `/api/auth/*`、`/api/user` 時以此代入使用者的 IP 與網域。
+帶正確金鑰的請求，`X-Client-IP`（限流的來源 IP）與 `X-Frontend-Origin`（OAuth 回呼與信件連結的網域）才會被採信；前端專案轉送請求時以此代入使用者的 IP 與網域。

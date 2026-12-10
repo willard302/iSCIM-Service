@@ -9,23 +9,13 @@ import {
 } from "../services/chakraDetectionService.js";
 import { CHAKRA_PHOTO_MAX_BYTES, CHAKRA_VOICE_MAX_BYTES } from "../types/chakraDetection.js";
 import { HttpError } from "../utils/httpError.js";
+import { readFormData } from "../utils/multipart.js";
 
 // 脈輪檢測限白金會員
 const ownerId = async (req: Request, res: Response) => String((await requireMinimumLevel({ req, res }, "platinum")).id);
 
 export const getOverview = async (req: Request, res: Response) => {
   res.json(await getChakraDetectionOverview(await ownerId(req, res), normalizeSubjectId(req.query.subjectId)));
-};
-
-/** 以 Web 標準的 FormData 解析 express.raw 收到的 multipart body；不是 multipart 時回傳 null */
-const readFormData = async (req: Request) => {
-  const contentType = req.headers["content-type"];
-  if (!contentType?.startsWith("multipart/form-data") || !Buffer.isBuffer(req.body)) return null;
-  try {
-    return await new Request("http://localhost", { method: "POST", headers: { "content-type": contentType }, body: new Uint8Array(req.body) }).formData();
-  } catch {
-    return null;
-  }
 };
 
 const readFile = (value: FormDataEntryValue | null | undefined) => (value instanceof Blob ? value : null);
