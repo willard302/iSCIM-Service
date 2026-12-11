@@ -143,11 +143,9 @@ describe("gold list", () => {
     assert.deepEqual(changed.body.data, { reason: "member-birth-locked", memberId: "m1" });
     assert.equal((await request("PUT", "/api/gold-list", { token: gold.token, body: { members: [{ ...member("m1"), name: "Renamed" }] } })).status, 200);
 
-    const internalMember = await internal("GET", `/users/${gold.id}/gold-list/members/m1`);
-    assert.equal(internalMember.body.name, "Renamed");
-    assert.deepEqual(internalMember.body.unlockedFeatureIds, [FREE_FEATURE]);
-    assert.equal((await internal("GET", `/users/${gold.id}/gold-list/members/m2`)).status, 404);
-    assert.deepEqual((await internal("GET", `/users/${gold.id}/unlocks`)).body.members, { m1: [FREE_FEATURE] });
+    const renamed = (await request("GET", "/api/gold-list", { token: gold.token })).body[0];
+    assert.equal(renamed.name, "Renamed");
+    assert.deepEqual(renamed.unlockedFeatureIds, [FREE_FEATURE]);
   });
 });
 

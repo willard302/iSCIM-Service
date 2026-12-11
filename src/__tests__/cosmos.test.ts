@@ -195,23 +195,6 @@ describe("avatar", () => {
     assert.equal((await fetchPath(avatar)).status, 404);
   });
 
-  it("imports a legacy avatar file without overwriting", async () => {
-    const member = await createMember();
-    const importFile = (body: Uint8Array<ArrayBuffer>, id = member.id) => fetchPath(`/api/internal/profiles/${id}/avatar-file`, {
-      method: "PUT",
-      headers: { "Content-Type": "image/png", "X-Internal-Api-Key": "feature-test-key" },
-      body,
-    });
-
-    assert.equal((await fetchPath(`/api/internal/profiles/${member.id}/avatar-file`, { method: "PUT", body: PNG_1X1 })).status, 401);
-    assert.deepEqual(await (await importFile(PNG_1X1)).json(), { imported: true });
-    assert.deepEqual(await (await importFile(new Uint8Array([1, 2, 3]))).json(), { imported: false });
-    assert.equal((await importFile(PNG_1X1, "00000000-0000-4000-8000-000000000000")).status, 404);
-
-    const asset = await fetchPath(`/api/assets/avatar/${member.id}`);
-    assert.deepEqual(Buffer.from(await asset.arrayBuffer()), PNG_1X1);
-    assert.equal((await internal("GET", `/profiles/${member.id}`)).status, 200);
-  });
 });
 
 describe("public assets", () => {

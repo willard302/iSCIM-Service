@@ -66,26 +66,21 @@ after(async () => {
 
 describe("internal API for the frontend server", () => {
   it("rejects requests without the internal key", async () => {
-    assert.equal((await request("GET", `/api/internal/profiles/${randomUUID()}`)).status, 401);
-    assert.equal((await request("GET", `/api/internal/profiles/${randomUUID()}`, undefined, { "X-Internal-Api-Key": "wrong" })).status, 401);
+    assert.equal((await request("GET", "/api/internal/profiles?email=nobody@example.com")).status, 401);
+    assert.equal((await request("GET", "/api/internal/profiles?email=nobody@example.com", undefined, { "X-Internal-Api-Key": "wrong" })).status, 401);
   });
 
-  it("finds profiles by id, email, invite code and in batches", async () => {
+  it("finds profiles by email and invite code", async () => {
     const { email, user } = await signUp();
 
-    const byId = await internal("GET", `/profiles/${user.id}`);
-    assert.equal(byId.status, 200);
-    assert.equal(byId.body.email, email);
-    assert.equal(byId.body.points, 0);
-    assert.equal(byId.body.level, "free");
-
-    assert.equal((await internal("GET", `/profiles?email=${encodeURIComponent(email.toUpperCase())}`)).body.id, user.id);
+    const byEmail = await internal("GET", `/profiles?email=${encodeURIComponent(email.toUpperCase())}`);
+    assert.equal(byEmail.status, 200);
+    assert.equal(byEmail.body.id, user.id);
+    assert.equal(byEmail.body.points, 0);
+    assert.equal(byEmail.body.level, "free");
     assert.equal((await internal("GET", `/profiles?inviteCode=${user.inviteCode}`)).body.id, user.id);
-    assert.equal((await internal("GET", `/profiles?email=nobody@example.com`)).status, 404);
-    assert.equal((await internal("GET", "/profiles/not-a-uuid")).status, 404);
-
-    const batch = await internal("POST", "/profiles/batch", { ids: [user.id, randomUUID(), "not-a-uuid"] });
-    assert.deepEqual(batch.body.map((profile: { id: string }) => profile.id), [user.id]);
+    assert.equal((await internal("GET", "/profiles?email=nobody@example.com")).status, 404);
+    assert.equal((await internal("GET", "/profiles")).status, 400);
   });
 
   it("updates points only when the balance is unchanged", async () => {
@@ -93,7 +88,7 @@ describe("internal API for the frontend server", () => {
 
     assert.deepEqual((await internal("POST", `/profiles/${user.id}/points`, { expectedPoints: 0, nextPoints: 500 })).body, { updated: true });
     assert.deepEqual((await internal("POST", `/profiles/${user.id}/points`, { expectedPoints: 0, nextPoints: 900 })).body, { updated: false });
-    assert.equal((await internal("GET", `/profiles/${user.id}`)).body.points, 500);
+    assert.equal((await internal("GET", `/profiles?inviteCode=${user.inviteCode}`)).body.points, 500);
     assert.equal((await internal("POST", `/profiles/${user.id}/points`, { expectedPoints: 500, nextPoints: -1 })).status, 400);
   });
 
@@ -108,21 +103,8 @@ describe("internal API for the frontend server", () => {
     assert.equal(updated.body.level, "premium");
     assert.equal(updated.body.levelExpiresAt, expiresAt);
 
-    const fullUser = await internal("GET", `/users/${user.id}`);
-    assert.equal(fullUser.body.level, "premium");
-    assert.equal(fullUser.body.levelExpiresAt, expiresAt);
-    assert.equal(fullUser.body.hasPassword, true);
-
     assert.equal((await internal("PUT", `/profiles/${user.id}/membership`, { level: "admin", levelExpiresAt: null, levelFallback: null })).status, 400);
     assert.equal((await internal("PUT", `/profiles/${randomUUID()}/membership`, { level: "gold", levelExpiresAt: null, levelFallback: null })).status, 404);
-  });
-
-  it("records the avatar URL", async () => {
-    const { user } = await signUp();
-
-    assert.equal((await internal("PUT", `/profiles/${user.id}/avatar`, { avatar: "/api/assets/avatar/x?v=1" })).body.avatar, "/api/assets/avatar/x?v=1");
-    assert.equal((await internal("PUT", `/profiles/${user.id}/avatar`, { avatar: null })).body.avatar, null);
-    assert.equal((await internal("PUT", `/profiles/${user.id}/avatar`, {})).status, 400);
   });
 
   it("trusts the forwarded host and client IP only with the internal key", async () => {

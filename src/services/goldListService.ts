@@ -106,14 +106,6 @@ export const findListedMember = async (accountId: string, memberId: string, tx: 
   normalizeMembers(await goldListModel.findMembers(accountId, tx)).find(member => String(member.id) === memberId) ?? null
 );
 
-/** 成員與擁有者替該成員解鎖的服務（前端專案產生成員分析卡片用） */
-export const getListedMemberWithUnlocks = async (accountId: string, memberId: string) => {
-  const member = await findListedMember(accountId, memberId);
-  if (!member) throw new HttpError(404, "Gold list member not found.");
-  const unlockedFeatureIds = (await findMemberUnlockedFeatureIds(accountId)).get(memberId) ?? [];
-  return { ...member, unlockedFeatureIds };
-};
-
 export const getGoldList = async (accountId: string): Promise<GoldListMember[]> => {
   const stored = await goldListModel.findMembers(accountId);
   if (stored) return await attachUnlockedFeatures(accountId, normalizeMembers(stored));

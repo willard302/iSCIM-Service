@@ -125,11 +125,11 @@ describe("lottery", () => {
   });
 });
 
-describe("internal unlock reads", () => {
-  it("returns own and member unlocks", async () => {
+describe("unlocked services", () => {
+  it("returns own unlocks", async () => {
     const member = await createMember({ points: 100 });
     await request("POST", "/api/store/services/unlock", { token: member.token, body: { featureIds: [NUMBER_FEATURE] } });
-    const unlocks = await internal("GET", `/users/${member.id}/unlocks`);
-    assert.deepEqual(unlocks.body, { featureIds: [NUMBER_FEATURE], members: {} });
+    const unlocks = await request("GET", "/api/store/services/unlocked", { token: member.token });
+    assert.deepEqual(unlocks.body, { featureIds: [NUMBER_FEATURE] });
   });
 });

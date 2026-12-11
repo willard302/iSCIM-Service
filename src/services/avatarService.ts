@@ -26,10 +26,4 @@ export const deleteAvatar = async (accountId: string) => {
   return { avatar: "" };
 };
 
-/** 匯入前端專案保存的舊頭像；會員不存在時回 null，已有頭像時不覆蓋 */
-export const importLegacyAvatar = async (accountId: string, file: AvatarFile) => {
-  if (!(await profileModel.findById(accountId))) return null;
-  return { imported: await avatarModel.insertIfMissing(accountId, file) };
-};
-
 export const findAvatar = (accountId: string) => avatarModel.find(accountId);

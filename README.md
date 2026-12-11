@@ -128,7 +128,9 @@ CONTRACT_BASE_URL=http://localhost:3001 CONTRACT_MAIL_OUTBOX_DIR=/tmp/iscim-outb
 
 - 端點：`POST /api/auth/{google,apple}` 取得授權頁網址、`GET /api/auth/callback`（Google）、`POST /api/auth/apple/callback`（Apple，form_post）、`POST /api/auth/token/{google,apple}`（App 換 token）、`POST /api/user/social-links/:provider` 與 `/complete`（綁定）。流程與帳號對應規則見前端專案 `docs/ARCHITECTURE.md` 的「Google 登入」「Apple 登入」「社群帳號綁定」。
 - 需設定 `GOOGLE_CLIENT_ID`、`GOOGLE_CLIENT_SECRET`；`APPLE_CLIENT_ID`、`APPLE_TEAM_ID`、`APPLE_KEY_ID`、`APPLE_PRIVATE_KEY`。未設定時對應端點回 `501`。
-- 回呼網址取自請求網域：前端專案轉送時為前端網域（以帶內部金鑰的 `X-Frontend-Origin` 判斷），因此 Google Cloud Console 的「已授權的重新導向 URI」與 Apple Services ID 的 Return URLs 登記前端網域，例如 `https://tsm-static-2-0.onrender.com/api/auth/callback`、`.../api/auth/apple/callback`。
+- 回呼網址取自請求網域：App 直接呼叫時為本服務網域；舊版 App 與網頁經前端專案轉送時為前端網域（以帶內部金鑰的 `X-Frontend-Origin` 判斷）。因此 Google Cloud Console 的「已授權的重新導向 URI」與 Apple Services ID 的 Return URLs 兩個網域都要登記：
+  - `https://iscim-backend.onrender.com/api/auth/callback`、`https://iscim-backend.onrender.com/api/auth/apple/callback`
+  - `https://tsm-static-2-0.onrender.com/api/auth/callback`、`https://tsm-static-2-0.onrender.com/api/auth/apple/callback`
 - `state` 與 verifier 以 `AUTH_SECRET` 簽成 10 分鐘有效的 JWT，不寫入資料庫；網頁版 verifier 存在 `google-oauth`／`apple-oauth` cookie。
 
 ## 音樂 `/api/music`
@@ -179,16 +181,17 @@ App 內購買入帳會向 Apple／Google 確認交易，需設定 `APP_STORE_*`�
 
 ## 內部 API `/api/internal`
 
-供前端專案 tsm-static-2.0 的 server 呼叫（server-to-server，不開放 CORS），需帶 `X-Internal-Api-Key`（與 `INTERNAL_API_KEY` 相同）；正式環境未設定金鑰時一律回 `503`，本機開發未設定時不檢查。
+管理用（server-to-server，不開放 CORS），需帶 `X-Internal-Api-Key`（與 `INTERNAL_API_KEY` 相同）；正式環境未設定金鑰時一律回 `503`，本機開發未設定時不檢查。前端專案的契約測試以此建立種子帳號。
 
-- `GET /profiles?email=` 或 `?inviteCode=`、`GET /profiles/:id`、`POST /profiles/batch`（`{ ids }`）：讀取會員資料（含點數、等級）
+- `GET /profiles?email=` 或 `?inviteCode=`：讀取會員資料（含點數、等級）
 - `PUT /profiles/:id/membership`（`{ level, levelExpiresAt, levelFallback }`）：變更會員等級
 - `POST /profiles/:id/points`（`{ expectedPoints, nextPoints }` → `{ updated }`）：餘額仍為 `expectedPoints` 時才寫入
-- `PUT /profiles/:id/avatar`（`{ avatar }`）：更新頭像網址
-- `PUT /profiles/:id/avatar-file`（body 為圖檔，`Content-Type: image/*` → `{ imported }`）：匯入前端專案保存的舊頭像；已有頭像時不覆蓋，會員不存在時 `404`
-- `GET /users/:id`：與 `/api/auth/me` 相同形狀的 `User`
-- `GET /users/:id/unlocks`（→ `{ featureIds, members }`）：本人與替黃金名單成員解鎖的服務
-- `GET /users/:id/gold-list/members/:memberId`：黃金名單成員（含 `unlockedFeatureIds`），不在名單中時 `404`
-- `POST /legacy-import`（`{ dataset, records }` → `{ imported, skipped }`）：匯入前端專案 `.data/*.json` 的舊資料（點數流水帳、解鎖、黃金名單、抽獎、App 內購買、脈輪檢測、音樂清單與預約）；可重複執行，已存在的資料不覆蓋，查無會員的紀錄略過
 
-帶正確金鑰的請求，`X-Client-IP`（限流的來源 IP）與 `X-Frontend-Origin`（OAuth 回呼與信件連結的網域）才會被採信；前端專案轉送請求時以此代入使用者的 IP 與網域。
+帶正確金鑰的請求，`X-Client-IP`（限流的來源 IP）與 `X-Frontend-Origin`（OAuth 回呼與信件連結的網域）才會被採信；前端專案轉送請求（舊版 App 與網頁）時以此代入使用者的 IP 與網域。
+
+App 直接呼叫本服務時沒有這兩個 header，正式環境必須設定：
+
+- `SITE_URL`：信件連結指向的網頁前端，例如 `https://tsm-static-2-0.onrender.com`；未設定時連結會指向本服務網域（沒有網頁）
+- `CLIENT_IP_HEADER=cf-connecting-ip`：未設定時所有使用者的限流會算在同一個 proxy IP
+
+兩者未設定時啟動 log 會出現警告。

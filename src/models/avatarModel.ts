@@ -24,16 +24,6 @@ export const avatarModel = {
     );
   },
 
-  /** 尚未有頭像時才寫入（匯入前端專案的舊頭像用），回傳是否寫入 */
-  async insertIfMissing(accountId: string, file: AvatarFile): Promise<boolean> {
-    const { rows } = await query<{ account_id: string }>(
-      `INSERT INTO avatars (account_id, content_type, data) VALUES ($1, $2, $3)
-       ON CONFLICT (account_id) DO NOTHING RETURNING account_id`,
-      [accountId, file.contentType, Buffer.from(file.data)],
-    );
-    return rows.length > 0;
-  },
-
   async remove(accountId: string) {
     if (!isUuid(accountId)) return;
     await query("DELETE FROM avatars WHERE account_id = $1", [accountId]);
