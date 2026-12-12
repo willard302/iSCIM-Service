@@ -18,12 +18,11 @@ import {
 } from "../types/chakraDetection.js";
 import { HttpError } from "../utils/httpError.js";
 import { findListedMember } from "./goldListService.js";
-import { DAY_MS, requireLockedProfile, startOfTaiwanDay } from "./pointLedger.js";
+import { requireLockedProfile, startOfTaiwanDay } from "./pointLedger.js";
 
 /** 規則與前端專案 `server/services/chakraDetection.ts`、`chakraEnergyDetection.ts` 相同（契約 4.13） */
 
 export const CHAKRA_DETECTION_COOLDOWN_MINUTES = 9;
-export const CHAKRA_DETECTION_DAILY_LIMIT = 3;
 export const CHAKRA_ENERGY_DETECTION_COOLDOWN_MINUTES = 3;
 
 const HISTORY_LIMIT = 20;
@@ -99,32 +98,21 @@ const analyzeSample = (_sample: ChakraDetectionSample): Omit<ChakraDetectionResu
   };
 };
 
-/** 冷卻與每日額度；`dailyLimit` 為 null 時不限次數 */
+/** 檢測不扣點也不限次數（商城白金會員方案），只有每次檢測之間的冷卻時間；`dailyLimit` 固定為 null */
 export const buildDetectionQuota = (
   records: Array<{ completedAt: string }>,
   now: Date,
-  policy: { cooldownMinutes?: number; dailyLimit?: number | null } = {},
+  cooldownMinutes = CHAKRA_DETECTION_COOLDOWN_MINUTES,
 ): DetectionQuota => {
-  const cooldownMinutes = policy.cooldownMinutes ?? CHAKRA_DETECTION_COOLDOWN_MINUTES;
-  const dailyLimit = policy.dailyLimit === undefined ? CHAKRA_DETECTION_DAILY_LIMIT : policy.dailyLimit;
   const dayStart = startOfTaiwanDay(now);
   const completedTimes = records.map(record => new Date(record.completedAt).getTime());
-  const usedToday = completedTimes.filter(time => time >= dayStart).length;
-  const lastCompleted = completedTimes.length > 0 ? Math.max(...completedTimes) : null;
-
-  let nextAvailable: number | null = null;
-  if (dailyLimit !== null && usedToday >= dailyLimit) {
-    nextAvailable = dayStart + DAY_MS;
-  } else if (lastCompleted !== null) {
-    const cooldownEnd = lastCompleted + cooldownMinutes * MINUTE_MS;
-    nextAvailable = cooldownEnd > now.getTime() ? cooldownEnd : null;
-  }
+  const cooldownEnd = completedTimes.length > 0 ? Math.max(...completedTimes) + cooldownMinutes * MINUTE_MS : 0;
 
   return {
     cooldownMinutes,
-    dailyLimit,
-    usedToday,
-    nextAvailableAt: nextAvailable === null ? null : new Date(nextAvailable).toISOString(),
+    dailyLimit: null,
+    usedToday: completedTimes.filter(time => time >= dayStart).length,
+    nextAvailableAt: cooldownEnd > now.getTime() ? new Date(cooldownEnd).toISOString() : null,
   };
 };
 
@@ -172,7 +160,7 @@ export const createChakraDetection = async (accountId: string, subjectId: string
 const buildEnergyChartQuota = (records: EnergyChartDetectionRecord[], chartId: EnergyChartId, now: Date) => buildDetectionQuota(
   records.filter(record => record.chartId === chartId),
   now,
-  { cooldownMinutes: CHAKRA_ENERGY_DETECTION_COOLDOWN_MINUTES, dailyLimit: null },
+  CHAKRA_ENERGY_DETECTION_COOLDOWN_MINUTES,
 );
 
 const buildEnergyOverview = (records: EnergyChartDetectionRecord[], now: Date): EnergyDetectionOverview => ({

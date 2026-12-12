@@ -1,7 +1,9 @@
 import type { NumberCalculateRequest, NumberHoroscopeHistoryRecord } from "../types/cosmos.js";
+import type { User, UserLevel } from "../types/user.js";
 import { diffDays, getUtcToday, isIsoDate } from "../utils/date.js";
 import { HttpError } from "../utils/httpError.js";
-import { getNumberCurrentHoroscopeHistory, getNumberProfileMetrics } from "./contentService.js";
+import { hasMinimumLevel } from "./authService.js";
+import { getNumberCurrentHoroscopeHistory, getNumberHoroscopeImages, getNumberProfileMetrics } from "./contentService.js";
 
 /** 規則與前端專案原本的 `server/services/numbers.ts` 相同（數字指標目前為 demo 資料） */
 
@@ -35,6 +37,16 @@ export const parseCalculateRequest = (payload: unknown): NumberCalculateRequest 
 export const calculateNumberMetrics = async (payload: unknown) => {
   const input = parseCalculateRequest(payload);
   return { ...await getNumberProfileMetrics() as Record<string, unknown>, birthday: input.birthDate };
+};
+
+/** 流年命盤為高級會員方案的贈送項目 */
+export const CURRENT_HOROSCOPE_LEVEL: UserLevel = "premium";
+
+export const getHoroscopeImagesFor = async (user: User) => {
+  const images = await getNumberHoroscopeImages() as { solar: Record<string, unknown>; lunar: Record<string, unknown> };
+  if (hasMinimumLevel(user.level, CURRENT_HOROSCOPE_LEVEL)) return images;
+  const { current: _current, ...solar } = images.solar;
+  return { ...images, solar };
 };
 
 /** 流年命盤歷史紀錄，由新到舊每頁 10 筆。Query `date?`（YYYY-MM-DD）篩選單日、`offset?` 為起始位置 */

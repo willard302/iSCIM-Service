@@ -43,6 +43,7 @@
   },
   {
     "id": "big_transit_energy",
+    "minLevel": "premium",
     "lockImage": "big_transit_energy.png",
     "imageUrl": "/api/charts/five-elements/big_transit_energy.png",
     "fill": "#b0e0e6",
@@ -53,6 +54,7 @@
   },
   {
     "id": "big_transit_activity",
+    "minLevel": "premium",
     "lockImage": "big_transit_activity.png",
     "imageUrl": "/api/charts/five-elements/big_transit_activity.png",
     "fill": "#b0e0e6",
@@ -72,6 +74,7 @@
   },
   {
     "id": "energy_activity",
+    "minLevel": "advanced",
     "lockImage": "energy_activity.png",
     "imageUrl": "",
     "description": {
@@ -81,6 +84,7 @@
   },
   {
     "id": "chakra_energy",
+    "minLevel": "premium",
     "lockImage": "chakra_energy.png",
     "imageUrl": "/api/charts/five-elements/chakra_energy.png",
     "description": {

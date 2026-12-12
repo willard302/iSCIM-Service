@@ -86,13 +86,20 @@ export interface TestMember {
   id: string;
   email: string;
   token: string;
+  inviteCode: string;
 }
 
 /** 註冊、驗證 Email 並以 token 登入；`level` 有值時以內部 API 設定會員等級 */
-export const createMember = async (options: { level?: string; points?: number } = {}): Promise<TestMember> => {
+export const createMember = async (options: { level?: string; points?: number; referrerCode?: string } = {}): Promise<TestMember> => {
   const email = `member-${randomUUID()}@example.com`;
   const signup = await request("POST", "/api/auth/signup", {
-    body: { email, name: "Test Member", password: PASSWORD, confirmPassword: PASSWORD },
+    body: {
+      email,
+      name: "Test Member",
+      password: PASSWORD,
+      confirmPassword: PASSWORD,
+      ...(options.referrerCode ? { referrerCode: options.referrerCode } : {}),
+    },
   });
   assert.equal(signup.status, 200, JSON.stringify(signup.body));
   const verified = await request("POST", "/api/auth/confirmation/verify", { body: { token: await readConfirmationToken(email) } });
@@ -110,5 +117,5 @@ export const createMember = async (options: { level?: string; points?: number } 
 
   const signin = await request("POST", "/api/auth/token", { body: { account: email, password: PASSWORD } });
   assert.equal(signin.status, 200);
-  return { id, email, token: signin.body.session.accessToken as string };
+  return { id, email, token: signin.body.session.accessToken as string, inviteCode: signup.body.user.inviteCode as string };
 };

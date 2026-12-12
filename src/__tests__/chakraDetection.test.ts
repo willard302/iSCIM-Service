@@ -18,6 +18,12 @@ const detect = async (token: string, parts: { voice?: Blob; photo?: Blob; subjec
 
 describe("chakra detection", () => {
   it("requires a platinum member", async () => {
+    for (const level of ["platinum", "diamond"]) {
+      const member = await createMember({ level });
+      assert.equal((await request("GET", "/api/chakra-detection", { token: member.token })).status, 200, level);
+    }
+    const goldPlus = await createMember({ level: "gold_plus" });
+    assert.equal((await request("GET", "/api/chakra-detection", { token: goldPlus.token })).status, 403);
     assert.equal((await request("GET", "/api/chakra-detection")).status, 401);
     const gold = await createMember({ level: "gold" });
     assert.equal((await request("GET", "/api/chakra-detection", { token: gold.token })).status, 403);
@@ -28,7 +34,7 @@ describe("chakra detection", () => {
     const empty = await request("GET", "/api/chakra-detection", { token: member.token });
     assert.equal(empty.status, 200);
     assert.equal(empty.body.latest, null);
-    assert.equal(empty.body.quota.dailyLimit, 3);
+    assert.equal(empty.body.quota.dailyLimit, null);
 
     assert.equal((await detect(member.token, { voice: new Blob([new Uint8Array(4)], { type: "text/plain" }) })).status, 400);
     assert.equal((await detect(member.token, { subjectId: "not-listed" })).status, 404);

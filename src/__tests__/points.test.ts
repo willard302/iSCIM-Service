@@ -96,7 +96,7 @@ describe("point transfer", () => {
 
 describe("lottery", () => {
   it("grants two draws per unlocked cosmos chart", async () => {
-    const member = await createMember({ points: 100 });
+    const member = await createMember({ level: "advanced", points: 100 });
     const overview = await request("GET", "/api/points/lottery", { token: member.token });
     assert.equal(overview.status, 200);
     assert.deepEqual(overview.body.quota, { unlockedCharts: 0, total: 0, remaining: 0 });
@@ -127,7 +127,7 @@ describe("lottery", () => {
 
 describe("unlocked services", () => {
   it("returns own unlocks", async () => {
-    const member = await createMember({ points: 100 });
+    const member = await createMember({ level: "advanced", points: 100 });
     await request("POST", "/api/store/services/unlock", { token: member.token, body: { featureIds: [NUMBER_FEATURE] } });
     const unlocks = await request("GET", "/api/store/services/unlocked", { token: member.token });
     assert.deepEqual(unlocks.body, { featureIds: [NUMBER_FEATURE] });

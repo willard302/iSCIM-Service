@@ -1,29 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { profileModel, type ProfileRecord } from "../models/profileModel.js";
-import { GENDER_FROM_DB, type Tag, type User, type UserLevel } from "../types/user.js";
+import { GENDER_FROM_DB, ROLE_ORDER, type Tag, type User, type UserLevel } from "../types/user.js";
 import { buildDefaultAvatar } from "../utils/defaultAvatar.js";
 import { HttpError } from "../utils/httpError.js";
 
 /** 接受舊資料的 `*_member` 寫法；無法辨識時視為 free */
 export const normalizeUserLevel = (level?: string | null): UserLevel => {
-  switch (level) {
-    case "guest":
-      return "guest";
-    case "advanced":
-    case "advanced_member":
-      return "advanced";
-    case "premium":
-    case "premium_member":
-      return "premium";
-    case "gold":
-    case "gold_member":
-      return "gold";
-    case "platinum":
-    case "platinum_member":
-      return "platinum";
-    default:
-      return "free";
-  }
+  const normalized = level?.replace(/_member$/, "");
+  return ROLE_ORDER.find(role => role === normalized) ?? "free";
 };
 
 /** 限期方案到期後改回購買前的等級；在讀取時判斷，不需要排程更新資料 */

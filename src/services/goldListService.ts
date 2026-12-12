@@ -9,6 +9,9 @@ import { findMemberUnlockedFeatureIds } from "./unlockedFeatures.js";
 
 /** 規則與前端專案 `server/services/goldList.ts` 相同 */
 
+/** 黃金資料庫的成員名額，與商城黃金會員方案的「可使用名額1000名」一致 */
+export const GOLD_LIST_MEMBER_LIMIT = 1000;
+
 /** 有解鎖紀錄後鎖定的出生資料：分析結果依這些欄位計算，鎖定後解鎖無法轉給其他人 */
 const MEMBER_BIRTH_FIELDS = ["birthDate", "birthTime", "uncertainTime", "country", "city", "location", "coords"] as const;
 
@@ -122,6 +125,9 @@ export const saveGoldList = async (accountId: string, payload: unknown) => {
   if (!Array.isArray(members)) throw new HttpError(400, "Invalid gold list payload.");
 
   const normalizedMembers = normalizeMembers(members);
+  if (normalizedMembers.length > GOLD_LIST_MEMBER_LIMIT) {
+    throw new HttpError(409, "Gold list member limit reached.", { reason: "member-limit", limit: GOLD_LIST_MEMBER_LIMIT });
+  }
   await transaction(async (tx) => {
     await requireLockedProfile(tx, accountId);
     const stored = normalizeMembers(await goldListModel.findMembers(accountId, tx));

@@ -118,7 +118,7 @@ describe("number chart API", () => {
 
     assert.equal(image.status, 200);
     assert.match(image.headers.get("content-type") ?? "", /^image\//);
-    assert.equal((await request("GET", `/sets/${body.result.setId}/odd_even.png`)).status, 404);
+    assert.equal((await request("GET", `/sets/${body.result.setId}/seven_chakras.jpg`)).status, 404);
     assert.equal((await request("GET", `/sets/..%2F..%2Fsecret/five_traits.png`)).status, 404);
   });
 

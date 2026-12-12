@@ -205,6 +205,7 @@
         "planId": "gold-plus-lifetime",
         "iapProductId": "cc.iscim.app.gold_plus_lifetime",
         "price": 50000,
+        "rewardPoints": 85000,
         "style": "solid"
       }
     ],
@@ -251,7 +252,7 @@
         "planId": "platinum-lifetime",
         "iapProductId": "cc.iscim.app.platinum_lifetime",
         "price": 80000,
-        "rewardPoints": 80000,
+        "rewardPoints": 135000,
         "style": "outline"
       }
     ],
@@ -263,7 +264,7 @@
       {
         "title": "符合分享回饋資格",
         "items": ["回饋上限135000點"],
-        "referralRewardCap": 1350000
+        "referralRewardCap": 135000
       },
       {
         "title": "開通脈輪檢測功能",
@@ -288,7 +289,7 @@
         "planId": "diamond-lifetime",
         "iapProductId": "cc.iscim.app.diamond_lifetime",
         "price": 300000,
-        "rewardPoints": 300000,
+        "rewardPoints": 500000,
         "style": "solid"
       }
     ],

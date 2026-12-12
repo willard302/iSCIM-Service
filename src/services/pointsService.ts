@@ -6,6 +6,7 @@ import type { PointTransactionType, PointTransferRecipient } from "../types/stor
 import { HttpError } from "../utils/httpError.js";
 import { EMAIL_PATTERN, normalizeEmail } from "../utils/validation.js";
 import { applyPointChange, requireLockedProfile, startOfTaiwanDay } from "./pointLedger.js";
+import { REFERRAL_REFERENCE_PREFIX } from "./referralService.js";
 
 /** 規則與前端專案相同（契約 4.9） */
 export const POINT_TRANSFER_DAILY_LIMIT = 100;
@@ -21,6 +22,7 @@ const getTransactionType = (referenceId: string): PointTransactionType => {
   // `store:unlock:` 也以 `store:` 開頭，須先判斷
   if (referenceId.startsWith("store:unlock:")) return "service_unlock";
   if (referenceId.startsWith("store:")) return "purchase";
+  if (referenceId.startsWith(REFERRAL_REFERENCE_PREFIX)) return "referral_reward";
   return "other";
 };
 

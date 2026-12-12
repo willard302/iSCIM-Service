@@ -3,7 +3,9 @@ import { generateKeyPairSync } from "node:crypto";
 import { describe, it } from "node:test";
 import { createMember, internal, request } from "./support.js";
 
-const FREE_FEATURE = "82e6b0cd-4d7f-4e2f-bc21-67d9dfbc3001";
+const { resetRateLimits } = await import("../middlewares/rateLimit.js");
+
+const ADVANCED_FEATURE = "82e6b0cd-4d7f-4e2f-bc21-67d9dfbc3001";
 const PREMIUM_FEATURE = "82e6b0cd-4d7f-4e2f-bc21-67d9dfbc3002";
 const BUNDLE_ID = "cc.iscim.app";
 
@@ -64,11 +66,11 @@ describe("service unlock", () => {
     assert.equal((await unlock(member.token, { featureIds: [] })).status, 400);
     assert.equal((await unlock(member.token, { featureIds: ["unknown"] })).status, 400);
 
-    const unlocked = await unlock(member.token, { featureIds: [FREE_FEATURE, PREMIUM_FEATURE, FREE_FEATURE] });
+    const unlocked = await unlock(member.token, { featureIds: [ADVANCED_FEATURE, PREMIUM_FEATURE, ADVANCED_FEATURE] });
     assert.equal(unlocked.status, 200);
     assert.deepEqual(
       { featureIds: unlocked.body.featureIds, points: unlocked.body.points, balance: unlocked.body.balance },
-      { featureIds: [FREE_FEATURE, PREMIUM_FEATURE], points: 60, balance: 40 },
+      { featureIds: [ADVANCED_FEATURE, PREMIUM_FEATURE], points: 60, balance: 40 },
     );
 
     const duplicate = await unlock(member.token, { featureIds: [PREMIUM_FEATURE] });
@@ -80,7 +82,7 @@ describe("service unlock", () => {
     assert.deepEqual(insufficient.body.data, { reason: "insufficient-points" });
 
     const status = await request("GET", "/api/store/services/unlocked", { token: member.token });
-    assert.deepEqual(status.body.featureIds.sort(), [FREE_FEATURE, PREMIUM_FEATURE].sort());
+    assert.deepEqual(status.body.featureIds.sort(), [ADVANCED_FEATURE, PREMIUM_FEATURE].sort());
 
     const history = await request("GET", "/api/points/transactions", { token: member.token });
     assert.deepEqual(history.body.map((item: { type: string; amount: number }) => [item.type, item.amount]), [["service_unlock", -60]]);
@@ -88,13 +90,21 @@ describe("service unlock", () => {
 
   it("checks the membership qualification", async () => {
     const free = await createMember({ points: 100 });
-    assert.equal((await unlock(free.token, { featureIds: [PREMIUM_FEATURE] })).status, 403);
+    for (const featureId of [ADVANCED_FEATURE, PREMIUM_FEATURE, "music_therapy"]) {
+      assert.equal((await unlock(free.token, { featureIds: [featureId] })).status, 403, featureId);
+    }
+    for (const level of ["gold_plus", "diamond"]) {
+      const member = await createMember({ level, points: 100 });
+      assert.equal((await unlock(member.token, { featureIds: [PREMIUM_FEATURE] })).status, 200, level);
+    }
+    const advanced = await createMember({ level: "advanced", points: 100 });
+    assert.equal((await unlock(advanced.token, { featureIds: ["music_therapy"] })).status, 200);
     assert.equal(await (await request("GET", "/api/auth/me", { token: free.token })).body.points, 100);
   });
 
   it("does not double charge under concurrent unlocks", async () => {
-    const member = await createMember({ points: 100 });
-    const results = await Promise.all(Array.from({ length: 4 }, () => unlock(member.token, { featureIds: [FREE_FEATURE] })));
+    const member = await createMember({ level: "advanced", points: 100 });
+    const results = await Promise.all(Array.from({ length: 4 }, () => unlock(member.token, { featureIds: [ADVANCED_FEATURE] })));
     assert.equal(results.filter(result => result.status === 200).length, 1);
     assert.equal((await request("GET", "/api/auth/me", { token: member.token })).body.points, 70);
   });
@@ -115,6 +125,18 @@ describe("gold list", () => {
     assert.equal((await request("PUT", "/api/gold-list", { token: gold.token, body: {} })).status, 400);
   });
 
+  it("limits the list to 1000 members", async () => {
+    const gold = await createMember({ level: "gold" });
+    const save = (count: number) => request("PUT", "/api/gold-list", {
+      token: gold.token,
+      body: { members: Array.from({ length: count }, (_, index) => member(`m${index}`)) },
+    });
+    assert.equal((await save(1000)).status, 200);
+    const rejected = await save(1001);
+    assert.equal(rejected.status, 409);
+    assert.deepEqual(rejected.body.data, { reason: "member-limit", limit: 1000 });
+  });
+
   it("unlocks services for a listed member and locks the member birth data", async () => {
     const gold = await createMember({ level: "gold", points: 500 });
     const saved = await request("PUT", "/api/gold-list", {
@@ -125,18 +147,18 @@ describe("gold list", () => {
     assert.deepEqual(saved.body.map((item: { id: string }) => item.id), ["m1", "m2", "m3"]);
     assert.equal(saved.body[2].unlockedFeatureIds, undefined);
 
-    assert.equal((await unlock(gold.token, { featureIds: [FREE_FEATURE], memberId: "missing" })).status, 404);
-    assert.equal((await unlock(gold.token, { featureIds: [FREE_FEATURE], memberId: "m2" })).status, 400);
+    assert.equal((await unlock(gold.token, { featureIds: [ADVANCED_FEATURE], memberId: "missing" })).status, 404);
+    assert.equal((await unlock(gold.token, { featureIds: [ADVANCED_FEATURE], memberId: "m2" })).status, 400);
     assert.equal((await unlock(gold.token, { featureIds: ["music_therapy"], memberId: "m1" })).status, 400);
 
-    const unlocked = await unlock(gold.token, { featureIds: [FREE_FEATURE], memberId: "m1" });
+    const unlocked = await unlock(gold.token, { featureIds: [ADVANCED_FEATURE], memberId: "m1" });
     assert.equal(unlocked.status, 200);
     assert.equal(unlocked.body.memberId, "m1");
     // 替成員解鎖不影響本人
-    assert.equal((await unlock(gold.token, { featureIds: [FREE_FEATURE] })).status, 200);
+    assert.equal((await unlock(gold.token, { featureIds: [ADVANCED_FEATURE] })).status, 200);
 
     const list = await request("GET", "/api/gold-list", { token: gold.token });
-    assert.deepEqual(list.body[0].unlockedFeatureIds, [FREE_FEATURE]);
+    assert.deepEqual(list.body[0].unlockedFeatureIds, [ADVANCED_FEATURE]);
 
     const changed = await request("PUT", "/api/gold-list", { token: gold.token, body: { members: [member("m1", "1991-01-01")] } });
     assert.equal(changed.status, 409);
@@ -145,7 +167,7 @@ describe("gold list", () => {
 
     const renamed = (await request("GET", "/api/gold-list", { token: gold.token })).body[0];
     assert.equal(renamed.name, "Renamed");
-    assert.deepEqual(renamed.unlockedFeatureIds, [FREE_FEATURE]);
+    assert.deepEqual(renamed.unlockedFeatureIds, [ADVANCED_FEATURE]);
   });
 });
 
@@ -239,6 +261,70 @@ describe("in-app purchases", () => {
     // 入帳失敗時不保留佔用，App 之後可重送
     assert.equal((await purchase(gold.token, { store: "app_store", productId: "cc.iscim.app.premium_year", transactionId: "2000000006" })).body.data, undefined);
     assert.equal((await request("GET", "/api/auth/me", { token: gold.token })).body.points, 0);
+  });
+
+  it("credits exactly the reward points and referral caps advertised in the store", async () => {
+    const cards = (await request("GET", "/api/store/memberships")).body as {
+      level: string;
+      buttons: { iapProductId?: string; rewardPoints?: number }[];
+      benefits: { title: string; items: string[]; referralRewardCap?: number }[];
+    }[];
+    const paid = cards.filter(card => card.buttons.some(button => button.iapProductId));
+    assert.deepEqual(paid.map(card => card.level), ["premium", "gold", "gold_plus", "platinum", "diamond"]);
+
+    const member = await createMember();
+    let balance = 0;
+    for (const card of paid) {
+      const advertised = Number.parseInt(card.benefits.find(benefit => benefit.title === "回饋艾點數")!.items[0]!, 10);
+      const referral = card.benefits.find(benefit => benefit.referralRewardCap !== undefined)!;
+      assert.equal(referral.items[0], `回饋上限${referral.referralRewardCap}點`);
+
+      const productId = card.buttons[0]!.iapProductId!;
+      const transactionId = `4000-${card.level}`;
+      appleTransaction(transactionId, productId, member.id);
+      const response = await purchase(member.token, { store: "app_store", productId, transactionId });
+      assert.equal(response.status, 200, JSON.stringify(response.body));
+      balance += advertised;
+      assert.deepEqual([response.body.level, response.body.rewardPoints, response.body.balance], [card.level, advertised, balance]);
+    }
+  });
+
+  it("rewards two tiers of eligible referrers up to their cap", async () => {
+    const pointsOf = async (token: string) => (await request("GET", "/api/auth/me", { token })).body.points as number;
+    let sequence = 0;
+    const buy = async (buyer: { id: string; token: string }, plan: string) => {
+      resetRateLimits();
+      const transactionId = `5000-${sequence += 1}`;
+      const productId = `cc.iscim.app.${plan}`;
+      appleTransaction(transactionId, productId, buyer.id);
+      const response = await purchase(buyer.token, { store: "app_store", productId, transactionId });
+      assert.equal(response.status, 200, JSON.stringify(response.body));
+    };
+
+    const top = await createMember({ level: "platinum" });
+    const middle = await createMember({ level: "gold", referrerCode: top.inviteCode.toLowerCase() });
+    const buyer = await createMember({ referrerCode: middle.inviteCode });
+
+    await buy(buyer, "gold_lifetime");
+    assert.deepEqual([await pointsOf(middle.token), await pointsOf(top.token)], [10000, 5000]);
+    const history = await request("GET", "/api/points/transactions", { token: middle.token });
+    assert.deepEqual(history.body.map((item: { type: string; amount: number }) => [item.type, item.amount]), [["referral_reward", 10000]]);
+
+    // 方案等級高於推薦人時，只有等級足夠的上層取得回饋
+    await buy(buyer, "platinum_lifetime");
+    assert.deepEqual([await pointsOf(middle.token), await pointsOf(top.token)], [10000, 18500]);
+
+    // 累計不超過上限（高級會員 100 點，每次月付 20 點）；一般會員不符資格
+    const premium = await createMember({ level: "premium" });
+    const subscriber = await createMember({ referrerCode: premium.inviteCode });
+    for (let index = 0; index < 6; index += 1) await buy(subscriber, "premium_month");
+    assert.equal(await pointsOf(premium.token), 100);
+
+    const free = await createMember();
+    await buy(await createMember({ referrerCode: free.inviteCode }), "premium_month");
+    assert.equal(await pointsOf(free.token), 0);
+    // 不存在的推薦碼不影響入帳
+    await buy(await createMember({ referrerCode: "ZZZZZZZ" }), "premium_month");
   });
 
   it("upgrades to a lifetime gold plan with reward points", async () => {

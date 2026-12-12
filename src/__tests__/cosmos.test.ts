@@ -19,7 +19,7 @@ const PNG_1X1 = Buffer.from(
 const AURA_FEATURE = "82e6b0cd-4d7f-4e2f-bc21-67d9dfbc3007";
 const CRASH_HESITATION_FEATURE = "82e6b0cd-4d7f-4e2f-bc21-67d9dfbc3001";
 
-interface Card { id: string; permission: boolean; imageUrl?: string; crashHesitation?: unknown }
+interface Card { id: string; permission: boolean; requiredLevel?: string; imageUrl?: string; crashHesitation?: unknown }
 
 const fetchPath = (path: string, init?: RequestInit) => fetch(new URL(path, baseUrlForTests()), init);
 const cardOf = (cards: Card[], id: string) => cards.find(card => card.id === id) as Card;
@@ -40,12 +40,30 @@ describe("numbers", () => {
     assert.equal((await request("GET", "/api/numbers/profile")).status, 200);
     assert.equal((await request("GET", "/api/numbers/horoscope-images")).status, 200);
 
-    const history = await request("GET", "/api/numbers/current-horoscope-history");
+    const { token } = await createMember({ level: "premium" });
+    const history = await request("GET", "/api/numbers/current-horoscope-history", { token });
     assert.equal(history.status, 200);
     assert.ok(history.body.records.length <= 10);
     assert.equal(history.body.nextOffset, history.body.records.length);
-    assert.equal((await request("GET", "/api/numbers/current-horoscope-history?offset=-1")).status, 400);
-    assert.equal((await request("GET", "/api/numbers/current-horoscope-history?date=2026-02-30")).status, 400);
+    assert.equal((await request("GET", "/api/numbers/current-horoscope-history?offset=-1", { token })).status, 400);
+    assert.equal((await request("GET", "/api/numbers/current-horoscope-history?date=2026-02-30", { token })).status, 400);
+  });
+
+  it("gives the yearly horoscope to premium members only", async () => {
+    const advanced = await createMember({ level: "advanced" });
+    const premium = await createMember({ level: "premium" });
+    const load = async (token?: string) => {
+      const options = token ? { token } : {};
+      const [images, history] = await Promise.all([
+        request("GET", "/api/numbers/horoscope-images", options),
+        request("GET", "/api/numbers/current-horoscope-history", options),
+      ]);
+      assert.ok(images.body.solar.horoscope && images.body.lunar.horoscope);
+      return [Boolean(images.body.solar.current), history.status];
+    };
+    assert.deepEqual(await load(), [false, 401]);
+    assert.deepEqual(await load(advanced.token), [false, 403]);
+    assert.deepEqual(await load(premium.token), [true, 200]);
   });
 
   it("calculates metrics for the given birth date", async () => {
@@ -64,7 +82,7 @@ describe("numbers", () => {
   });
 
   it("generates the member own charts behind signed URLs", async () => {
-    const member = await createMember({ points: 100 });
+    const member = await createMember({ level: "advanced", points: 100 });
     const withoutBirthday = (await request("GET", "/api/numbers/advanced-cards", { token: member.token })).body as Card[];
     assert.ok(withoutBirthday.every(card => card.imageUrl === undefined));
 
@@ -83,16 +101,21 @@ describe("numbers", () => {
     assert.equal((await fetchPath(paid.imageUrl!.replace(/sig=[\w-]+/, "sig=forged"))).status, 403);
   });
 
-  it("returns today and calculated cards with public charts", async () => {
+  it("returns today and calculated cards with charts by member level", async () => {
     assert.equal((await request("GET", "/api/numbers/advanced-cards/today?date=2000-01-01")).status, 400);
     const todayCards = await request("GET", `/api/numbers/advanced-cards/today?date=${today()}`);
     assert.equal(todayCards.status, 200);
-    const free = (todayCards.body as Card[]).find(card => card.permission && card.imageUrl) as Card;
-    assert.match(free.imageUrl ?? "", new RegExp(`^/api/charts/numbers/sets/today-${today()}/`));
-    assert.equal((await fetchPath(free.imageUrl!)).status, 200);
+    assert.equal(cardOf(todayCards.body, "odd_even").requiredLevel, "advanced");
     assert.equal(cardOf(todayCards.body, "crash_hesitation").imageUrl, undefined);
 
-    const calculated = await request("POST", "/api/numbers/advanced-cards/calculate", { body: { birthDate: "1990-05-01" } });
+    const { token } = await createMember({ level: "premium" });
+    const premiumToday = (await request("GET", `/api/numbers/advanced-cards/today?date=${today()}`, { token })).body as Card[];
+    const ego = cardOf(premiumToday, "ego_chakras");
+    assert.match(ego.imageUrl ?? "", new RegExp(`^/api/charts/numbers/sets/today-${today()}/.+\\?exp=\\d+&sig=`));
+    assert.equal((await fetchPath(ego.imageUrl!)).status, 200);
+    assert.equal((await fetchPath(ego.imageUrl!.split("?")[0]!)).status, 403);
+
+    const calculated = await request("POST", "/api/numbers/advanced-cards/calculate", { token, body: { birthDate: "1990-05-01" } });
     assert.equal(calculated.status, 200);
     assert.ok((calculated.body as Card[]).some(card => card.imageUrl?.startsWith("/api/charts/numbers/sets/calc-")));
   });
@@ -110,6 +133,26 @@ describe("five elements", () => {
     assert.equal(chart.headers.get("cache-control"), "public, max-age=3600");
     assert.equal((await fetchPath("/api/charts/five-elements/other/eight_words.jpg")).status, 404);
     assert.equal((await fetchPath("/api/charts/five-elements/today/unknown.jpg")).status, 404);
+  });
+
+  it("opens gift cards by member level", async () => {
+    const gifts = {
+      free: ["eight_words", "tiengan", "ten_star"],
+      advanced: ["energy_activity"],
+      premium: ["big_transit_energy", "big_transit_activity", "chakra_energy"],
+    };
+    const opened = async (level?: string) => {
+      const options = level ? { token: (await createMember({ level })).token } : {};
+      const cards = (await request("GET", "/api/cosmos/five-elements/advanced-cards", options)).body as Card[];
+      assert.ok(cards.every(card => !("minLevel" in card)));
+      return cards.filter(card => card.permission).map(card => card.id).sort();
+    };
+    assert.deepEqual(await opened(), [...gifts.free].sort());
+    assert.deepEqual(await opened("advanced"), [...gifts.free, ...gifts.advanced].sort());
+    for (const level of ["premium", "gold_plus", "diamond"]) {
+      assert.deepEqual(await opened(level), Object.values(gifts).flat().sort(), level);
+    }
+    assert.equal((await fetchPath("/api/charts/five-elements/self/chakra_energy.png")).status, 403);
   });
 
   it("serves paid charts only through signed URLs", async () => {

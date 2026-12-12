@@ -10,7 +10,7 @@ import type {
   PointPack,
   StorePurchaseResponse,
 } from "../types/store.js";
-import type { User, UserLevel } from "../types/user.js";
+import { ROLE_ORDER, type User, type UserLevel } from "../types/user.js";
 import { HttpError } from "../utils/httpError.js";
 import { appStoreClient } from "./appStoreClient.js";
 import { getUserById, hasMinimumLevel } from "./authService.js";
@@ -18,6 +18,7 @@ import { getMemberships, getPointPacks } from "./contentService.js";
 import { googlePlayClient } from "./googlePlayClient.js";
 import { applyPointChange, DAY_MS, requireLockedProfile } from "./pointLedger.js";
 import { normalizeUserLevel, resolveMemberLevel } from "./profileService.js";
+import { findReferrerIds, grantReferralRewards } from "./referralService.js";
 
 /** 規則與前端專案 `server/services/membership.ts`、`storePurchase.ts`、`iapPurchase.ts` 相同（契約 4.11） */
 
@@ -93,16 +94,14 @@ type IapProduct =
   | { type: "point_pack"; price: number; pack: PointPack }
   | { type: "membership"; price: number; level: MembershipItem["level"]; plan: MembershipPlan };
 
-const PURCHASABLE_LEVELS = new Set<string>(["advanced", "premium", "gold", "platinum"]);
-
 /** 依 `iapProductId` 查商城目錄；不在目錄中回傳 null */
 const findIapProduct = async (productId: string): Promise<IapProduct | null> => {
   const pack = (await getPointPacks() as PointPack[]).find(item => item.iapProductId === productId);
   if (pack) return { type: "point_pack", price: pack.price, pack };
 
   for (const card of await getMemberships() as MembershipItem[]) {
-    // 目錄中尚未開放的等級（例如 gold_plus、diamond）不是有效的會員等級，不可入帳
-    if (!PURCHASABLE_LEVELS.has(card.level)) continue;
+    // 目錄中出現系統不認得的等級時不可入帳
+    if (!ROLE_ORDER.includes(card.level)) continue;
     const button = card.buttons.filter(isPurchaseButton).find(item => item.iapProductId === productId);
     if (button) {
       return {
@@ -182,7 +181,7 @@ const applyMembershipPlan = async (tx: Queryable, profile: ProfileRecord, plan: 
  * App 完成商店付款後入帳。交易一律向 Apple／Google 確認，同一筆交易只入帳一次：
  * App 重送（補單、恢復購買）時回 409 與 `reason: 'already-processed'`，App 據此完成商店交易。
  * 沙盒交易同樣入帳：Apple 審核以沙盒帳號在正式版 App 購買。
- * 入帳紀錄、會員等級、點數與流水帳在同一個資料庫交易中寫入。
+ * 入帳紀錄、會員等級、點數與流水帳在同一個資料庫交易中寫入；購買會員方案時一併發放推薦人的分享回饋。
  */
 export const completeIapPurchase = async (accountId: string, payload: unknown, now = new Date()): Promise<StorePurchaseResponse> => {
   const input = normalizeIapPayload(payload);
@@ -193,8 +192,14 @@ export const completeIapPurchase = async (accountId: string, payload: unknown, n
   const purchaseKey = toPurchaseKey(storeTransaction);
   const createdAt = now.toISOString();
 
+  const buyer = product.type === "membership" ? await profileModel.findById(accountId) : null;
+  const referrerIds = buyer ? await findReferrerIds(buyer) : [];
+
   const result = await transaction(async (tx) => {
-    let profile = await requireLockedProfile(tx, accountId);
+    // 依 ID 順序鎖定購買者與推薦人，避免與點數轉讓或其他入帳互相死結；推薦人已刪除帳號時略過
+    const locked = new Map<string, ProfileRecord | null>();
+    for (const id of [accountId, ...referrerIds].sort()) locked.set(id, await profileModel.lockById(tx, id));
+    let profile = locked.get(accountId) ?? await requireLockedProfile(tx, accountId);
 
     const reserved = await iapTransactionModel.insert(tx, {
       purchaseKey,
@@ -220,6 +225,11 @@ export const completeIapPurchase = async (accountId: string, payload: unknown, n
         createdAt,
       })
       : profile.points;
+
+    if (product.type === "membership") {
+      const referrers = referrerIds.map(id => locked.get(id) ?? null);
+      await grantReferralRewards(tx, referrers, { purchaseKey, level: product.level, rewardPoints }, now);
+    }
 
     return { profile, points, rewardPoints, balance };
   });

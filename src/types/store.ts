@@ -13,6 +13,8 @@ export interface MembershipPurchaseButton {
 
 export interface MembershipItem {
   level: Exclude<UserLevel, "guest">;
+  /** `referralRewardCap` 有值代表此等級符合分享回饋資格，數值為累計回饋上限（艾點數） */
+  benefits: { referralRewardCap?: number }[];
   buttons: (MembershipPurchaseButton | { action: "signup" | "questionnaire" })[];
 }
 
@@ -35,7 +37,7 @@ export interface StoreServiceFeature {
 export interface StoreServiceCatalog {
   numberFeatures: StoreServiceFeature[];
   fiveElementFeatures: StoreServiceFeature[];
-  musicTherapy: { key: string; priceAmount: number } | null;
+  musicTherapy: { key: string; priceAmount: number; qualifications: string[] } | null;
 }
 
 export type IapStore = "app_store" | "play_store";
@@ -67,7 +69,7 @@ export type CurrencyTransaction =
   | { type: "point_pack"; amount: number; store: IapStore; createdAt: string; points: number }
   | { type: "membership"; amount: number; store: IapStore; createdAt: string; level: MembershipItem["level"] };
 
-export type PointTransactionType = "transfer_in" | "transfer_out" | "purchase" | "service_unlock" | "other";
+export type PointTransactionType = "transfer_in" | "transfer_out" | "purchase" | "service_unlock" | "referral_reward" | "other";
 
 export interface PointTransferRecipient {
   email: string;

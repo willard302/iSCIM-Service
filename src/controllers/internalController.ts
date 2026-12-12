@@ -33,7 +33,7 @@ const readNullableIsoDate = (value: unknown, field: string) => {
   return new Date(value).toISOString();
 };
 
-const MEMBER_LEVEL_PATTERN = /^(free|advanced|premium|gold|platinum)(_member)?$/;
+const MEMBER_LEVEL_PATTERN = /^(free|advanced|premium|gold|gold_plus|platinum|diamond)(_member)?$/;
 
 const readLevel = (value: unknown, field: string) => {
   if (typeof value !== "string" || !MEMBER_LEVEL_PATTERN.test(value)) {

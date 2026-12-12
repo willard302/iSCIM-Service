@@ -5,7 +5,7 @@ import { getAuthSecret } from "../config/auth.js";
 import { accountModel, type AccountRecord, type OAuthProvider } from "../models/accountModel.js";
 import { authSessionModel, type AuthSessionRecord } from "../models/authSessionModel.js";
 import { profileModel, type ProfileUpdate } from "../models/profileModel.js";
-import type { AuthSession, LinkedAccounts, SocialProvider, User, UserLevel } from "../types/user.js";
+import { ROLE_ORDER, type AuthSession, type LinkedAccounts, type SocialProvider, type User, type UserLevel } from "../types/user.js";
 import { clearCookie, getBearerToken, isTokenMode, readCookie, setCookie, type HttpContext } from "../utils/http.js";
 import { HttpError } from "../utils/httpError.js";
 import { normalizeEmail } from "../utils/validation.js";
@@ -180,11 +180,8 @@ export const requireSignedInUser = async (ctx: HttpContext): Promise<User> => {
   return user;
 };
 
-/** 會員等級由低到高，與前端專案 `app/constants/user.ts` 的 ROLE_ORDER 相同 */
-const LEVEL_ORDER: UserLevel[] = ["guest", "free", "advanced", "premium", "gold", "platinum"];
-
 export const hasMinimumLevel = (current: UserLevel, required: UserLevel) => (
-  LEVEL_ORDER.indexOf(current) >= LEVEL_ORDER.indexOf(required)
+  ROLE_ORDER.indexOf(current) >= ROLE_ORDER.indexOf(required)
 );
 
 /** 已登入且有效等級達到 `required`；未登入 401、等級不足 403 */

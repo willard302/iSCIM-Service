@@ -150,10 +150,12 @@ CONTRACT_BASE_URL=http://localhost:3001 CONTRACT_MAIL_OUTBOX_DIR=/tmp/iscim-outb
 | `POST /api/store/services/unlock` | 登入（成員解鎖需 gold 以上） | `service_unlocks` |
 | `POST /api/store/memberships/questionnaire` | 登入 | `profiles` |
 | `POST /api/store/iap/purchases`、`GET /api/store/transactions` | 登入 | `iap_transactions` |
-| `GET`／`PUT /api/gold-list` | gold 以上 | `gold_lists` |
-| `/api/chakra-detection`、`/api/chakra-detection/energy` | platinum | `chakra_detections`、`chakra_energy_detections` |
+| `GET`／`PUT /api/gold-list`（最多 1000 名） | gold 以上 | `gold_lists` |
+| `/api/chakra-detection`、`/api/chakra-detection/energy` | platinum 以上 | `chakra_detections`、`chakra_energy_detections` |
 
 點數異動一律在資料庫交易中鎖定會員資料列（`SELECT … FOR UPDATE`），餘額、流水帳與解鎖／抽獎／入帳紀錄一起寫入，並行請求不會重複扣點或超用額度。
+
+會員等級由低到高為 `free`、`advanced`、`premium`、`gold`、`gold_plus`、`platinum`、`diamond`；權限、回饋點數與分享回饋上限以 `data/content/store-memberships.json` 為準，修改方案內容時需一併確認 `rewardPoints` 與顯示文字一致。購買會員方案時依 `src/services/referralService.ts` 發放兩層分享回饋。
 
 App 內購買入帳會向 Apple／Google 確認交易，需設定 `APP_STORE_*`（App Store Server API 金鑰）與 `GOOGLE_PLAY_*`（service account）；未設定時該商店回 `501`。
 
@@ -163,11 +165,11 @@ App 內購買入帳會向 Apple／Google 確認交易，需設定 `APP_STORE_*`�
 
 | 路徑 | 權限 | 說明 |
 | --- | --- | --- |
-| `GET /api/numbers/profile`、`/horoscope-images`、`/current-horoscope-history` | 無 | demo 數字指標、命盤與流年歷史（分頁 10 筆、`date?`、`offset?`） |
+| `GET /api/numbers/profile`、`/horoscope-images`、`/current-horoscope-history` | 無（流年命盤與其歷史需 premium 以上） | demo 數字指標、命盤與流年歷史（分頁 10 筆、`date?`、`offset?`） |
 | `POST /api/numbers/calculate` | 無（同一 IP 每 5 分鐘 30 次） | 依輸入回傳數字指標 |
 | `GET /api/numbers/advanced-cards` | 無 | 本人數字進階卡片；登入且已設定生日時產生 `user` 圖卡組，付費圖為簽章網址 |
-| `GET /api/numbers/advanced-cards/today?date=` | 無 | 今日圖卡（日期只接受 UTC 今日前後一天），付費卡片一律鎖住 |
-| `POST /api/numbers/advanced-cards/calculate` | 無（同一 IP 每 5 分鐘 30 次） | 試算圖卡，付費卡片一律鎖住 |
+| `GET /api/numbers/advanced-cards/today?date=` | 無 | 今日圖卡（日期只接受 UTC 今日前後一天），點數解鎖的卡片一律鎖住 |
+| `POST /api/numbers/advanced-cards/calculate` | 無（同一 IP 每 5 分鐘 30 次） | 試算圖卡，點數解鎖的卡片一律鎖住 |
 | `GET /api/cosmos/five-elements/advanced-cards?scope=` | 無 | 五行進階卡片，`scope` 預設 `self` |
 | `GET /api/gold-list/members/:memberId/analysis` | gold 以上 | 黃金名單成員的數字與五行卡片（依擁有者替該成員解鎖的服務） |
 | `GET /api/locations/countries`、`POST /cities`、`/coordinates`、`/reverse` | 無 | 與 `/api/content/locations/*` 相同 |
@@ -175,7 +177,8 @@ App 內購買入帳會向 Apple／Google 確認交易，需設定 `APP_STORE_*`�
 | `POST`／`DELETE /api/user/avatar` | 登入 | 上傳（multipart `file`，image/*，≤5 MB）／刪除頭像；回傳 `{ avatar }` |
 | `GET /api/assets/:bucket/*` | 無 | `avatar` 由 `avatars` 資料表讀取；`numbers`、`five_elements`、`music_*` 代理 Supabase Storage 的公開網址（支援 `Range`） |
 
-- 未解鎖的卡片不回傳 `imageUrl`、`crashHesitation`；付費卡片的 `imageUrl` 為簽章網址（以 `AUTH_SECRET` 簽署，有效 10～20 分鐘），App 以 CSS 載圖、帶不了 Authorization header，因此以網址授權。
+- 沒有在商城上架的卡片為會員方案贈送項目，依 `data/content/cosmos/*.json` 的 `minLevel` 開放（未設定者訪客也可看），等級不足時回傳 `requiredLevel`。
+- 未解鎖的卡片不回傳 `imageUrl`、`crashHesitation`；付費與限定等級卡片的 `imageUrl` 為簽章網址（以 `AUTH_SECRET` 簽署，有效 10～20 分鐘），App 以 CSS 載圖、帶不了 Authorization header，因此以網址授權。
 - 頭像存於資料庫（`avatars`，刪除帳號時一併刪除），不需持久磁碟；會員資料的 `avatar` 為 `/api/assets/avatar/<id>?v=<時間戳>`。
 - 刪除帳號時同時刪除會員的 `user` 圖卡組。
 

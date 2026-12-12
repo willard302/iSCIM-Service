@@ -57,7 +57,8 @@ const resolveServices = async (featureIds: string[]): Promise<UnlockableService[
       return { id: feature.id, points: feature.points, qualifications: feature.qualifications, memberUnlockable: true };
     }
     if (catalog.musicTherapy?.key === featureId) {
-      return { id: featureId, points: catalog.musicTherapy.priceAmount, qualifications: null, memberUnlockable: false };
+      const { priceAmount, qualifications } = catalog.musicTherapy;
+      return { id: featureId, points: priceAmount, qualifications, memberUnlockable: false };
     }
     throw new HttpError(400, "Service not found.");
   });

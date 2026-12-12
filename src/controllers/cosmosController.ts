@@ -7,8 +7,13 @@ import {
   getTodayNumberCards,
 } from "../services/advancedCardsService.js";
 import { getCurrentUser, requireMinimumLevel } from "../services/authService.js";
-import { getNumberHoroscopeImages, getNumberProfileMetrics } from "../services/contentService.js";
-import { calculateNumberMetrics, getCurrentHoroscopeHistory } from "../services/numbersService.js";
+import { getNumberProfileMetrics } from "../services/contentService.js";
+import {
+  calculateNumberMetrics,
+  CURRENT_HOROSCOPE_LEVEL,
+  getCurrentHoroscopeHistory,
+  getHoroscopeImagesFor,
+} from "../services/numbersService.js";
 import { HttpError } from "../utils/httpError.js";
 
 /** 數字與五行（契約 4.3、4.4）：與前端專案 `/api/numbers/*`、`/api/cosmos/*` 相同的契約 */
@@ -18,12 +23,14 @@ export const getNumberProfile = async (_req: Request, res: Response) => {
   res.json(await getNumberProfileMetrics());
 };
 
-/** 命盤與脈輪圖（目前為 demo 資料，所有人相同） */
-export const getHoroscopeImages = async (_req: Request, res: Response) => {
-  res.json(await getNumberHoroscopeImages());
+/** 命盤與脈輪圖（目前為 demo 資料，所有人相同）；流年命盤為高級會員以上的贈送項目，等級不足時不回傳 */
+export const getHoroscopeImages = async (req: Request, res: Response) => {
+  res.json(await getHoroscopeImagesFor(await getCurrentUser({ req, res })));
 };
 
+/** 流年命盤歷史，限高級會員以上 */
 export const getHoroscopeHistory = async (req: Request, res: Response) => {
+  await requireMinimumLevel({ req, res }, CURRENT_HOROSCOPE_LEVEL);
   res.json(await getCurrentHoroscopeHistory(req.query as Record<string, unknown>));
 };
 
@@ -36,11 +43,11 @@ export const getNumberCards = async (req: Request, res: Response) => {
 };
 
 export const getTodayCards = async (req: Request, res: Response) => {
-  res.json(await getTodayNumberCards(req.query.date));
+  res.json(await getTodayNumberCards(await getCurrentUser({ req, res }), req.query.date));
 };
 
 export const postCalculatedCards = async (req: Request, res: Response) => {
-  res.json(await getCalculatedNumberCards(req.body));
+  res.json(await getCalculatedNumberCards(await getCurrentUser({ req, res }), req.body));
 };
 
 export const getFiveElementsCardList = async (req: Request, res: Response) => {
@@ -52,5 +59,5 @@ export const getMemberAnalysis = async (req: Request, res: Response) => {
   const owner = await requireMinimumLevel({ req, res }, "gold");
   const memberId = String(req.params.memberId ?? "").trim();
   if (!memberId) throw new HttpError(400, "Member is required.");
-  res.json(await getGoldListMemberAnalysis(String(owner.id), memberId));
+  res.json(await getGoldListMemberAnalysis(owner, memberId));
 };

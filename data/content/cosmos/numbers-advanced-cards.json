@@ -14,6 +14,7 @@
   },
   {
     "id": "rationality_sensibility",
+    "minLevel": "premium",
     "lockImage": "rationality_sensibility.png",
     "imageUrl": "/api/charts/numbers/rationality_sensibility.png",
     "description": {
@@ -47,6 +48,7 @@
   },
   {
     "id": "odd_even",
+    "minLevel": "advanced",
     "lockImage": "odd_even.png",
     "imageUrl": "/api/charts/numbers/odd_even.png",
     "description": {
@@ -56,6 +58,7 @@
   },
   {
     "id": "innate_odd_even",
+    "minLevel": "advanced",
     "lockImage": "odd_even.png",
     "imageUrl": "/api/charts/numbers/innate_odd_even.png",
     "description": {
@@ -65,6 +68,7 @@
   },
   {
     "id": "acquired_odd_even",
+    "minLevel": "advanced",
     "lockImage": "odd_even.png",
     "imageUrl": "/api/charts/numbers/acquired_odd_even.png",
     "description": {
@@ -83,6 +87,7 @@
   },
   {
     "id": "ego_chakras",
+    "minLevel": "premium",
     "lockImage": "chakras.jpg",
     "imageUrl": "/api/charts/numbers/ego_chakras.jpg",
     "description": {
