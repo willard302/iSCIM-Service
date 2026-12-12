@@ -76,7 +76,7 @@
     "id": "energy_activity",
     "minLevel": "advanced",
     "lockImage": "energy_activity.png",
-    "imageUrl": "",
+    "imageUrl": "/api/charts/five-elements/energy_activity.jpg",
     "description": {
       "type": "text",
       "contents": ["energy_activity.description"]
@@ -90,6 +90,16 @@
     "description": {
       "type": "text",
       "contents": ["chakra_energy.description"]
+    }
+  },
+  {
+    "id": "five_elements",
+    "minLevel": "premium",
+    "lockImage": "five_elements.png",
+    "imageUrl": "/api/charts/five-elements/five_elements.jpg",
+    "description": {
+      "type": "text",
+      "contents": ["five_elements.description"]
     }
   },
   {

@@ -139,7 +139,7 @@ describe("five elements", () => {
     const gifts = {
       free: ["eight_words", "tiengan", "ten_star"],
       advanced: ["energy_activity"],
-      premium: ["big_transit_energy", "big_transit_activity", "chakra_energy"],
+      premium: ["big_transit_energy", "big_transit_activity", "chakra_energy", "five_elements"],
     };
     const opened = async (level?: string) => {
       const options = level ? { token: (await createMember({ level })).token } : {};
@@ -153,6 +153,17 @@ describe("five elements", () => {
       assert.deepEqual(await opened(level), Object.values(gifts).flat().sort(), level);
     }
     assert.equal((await fetchPath("/api/charts/five-elements/self/chakra_energy.png")).status, 403);
+  });
+
+  it("serves an image for every opened gift card in each scope", async () => {
+    const { token } = await createMember({ level: "premium" });
+    for (const scope of ["self", "today", "calculation"]) {
+      const cards = (await request("GET", `/api/cosmos/five-elements/advanced-cards?scope=${scope}`, { token })).body as Card[];
+      for (const card of cards.filter(({ permission }) => permission)) {
+        assert.ok(card.imageUrl, `${scope} ${card.id}`);
+        assert.equal((await fetchPath(card.imageUrl)).status, 200, `${scope} ${card.id}`);
+      }
+    }
   });
 
   it("serves paid charts only through signed URLs", async () => {
