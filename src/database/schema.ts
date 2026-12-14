@@ -1,5 +1,5 @@
 /**
- * 會員帳號資料表。server 啟動時執行，只建立尚不存在的資料表與索引；
+ * 會員帳號資料表。server 啟動時執行，只建立尚不存在的資料表、索引與欄位（`ADD COLUMN IF NOT EXISTS`）；
  * 之後若要變更既有欄位，需另外撰寫遷移，不能只改這裡。
  */
 export const SCHEMA_SQL = `
@@ -136,6 +136,11 @@ CREATE TABLE IF NOT EXISTS service_unlocks (
   points integer NOT NULL,
   unlocked_at timestamptz NOT NULL DEFAULT now()
 );
+-- 限期服務（音樂療法）的到期時間；NULL 為永久解鎖。到期後重新解鎖會更新同一筆紀錄
+ALTER TABLE service_unlocks ADD COLUMN IF NOT EXISTS expires_at timestamptz;
+-- 新增到期時間前的音樂療法解鎖紀錄：自原購買日起 30 日有效（可重複執行，新紀錄一律已有到期時間）
+UPDATE service_unlocks SET expires_at = unlocked_at + interval '30 days'
+  WHERE feature_id = 'music_therapy' AND expires_at IS NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS service_unlocks_unique_idx ON service_unlocks (account_id, feature_id, COALESCE(member_id, ''));
 
 CREATE TABLE IF NOT EXISTS gold_lists (

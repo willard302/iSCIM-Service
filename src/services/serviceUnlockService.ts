@@ -14,6 +14,7 @@ import { applyPointChange, requireLockedProfile } from "./pointLedger.js";
 const MAX_ID_LENGTH = 200;
 /** 一次結帳的服務上限，大於目錄的服務數量 */
 const MAX_FEATURES_PER_UNLOCK = 50;
+const DAY_MS = 86_400_000;
 
 /** 可解鎖的服務；價格與資格一律取自商城目錄，不信任前端 */
 interface UnlockableService {
@@ -23,6 +24,8 @@ interface UnlockableService {
   qualifications: string[] | null;
   /** 可否替黃金名單成員解鎖：cosmos 分析圖可以，音樂療癒只限本人 */
   memberUnlockable: boolean;
+  /** 解鎖後的有效天數；null 為永久 */
+  durationDays: number | null;
 }
 
 const isId = (value: unknown): value is string => (
@@ -54,15 +57,25 @@ const resolveServices = async (featureIds: string[]): Promise<UnlockableService[
   return featureIds.map((featureId) => {
     const feature = features.find(item => item.id === featureId);
     if (feature) {
-      return { id: feature.id, points: feature.points, qualifications: feature.qualifications, memberUnlockable: true };
+      return {
+        id: feature.id,
+        points: feature.points,
+        qualifications: feature.qualifications,
+        memberUnlockable: true,
+        durationDays: null,
+      };
     }
     if (catalog.musicTherapy?.key === featureId) {
-      const { priceAmount, qualifications } = catalog.musicTherapy;
-      return { id: featureId, points: priceAmount, qualifications, memberUnlockable: false };
+      const { priceAmount, qualifications, durationDays } = catalog.musicTherapy;
+      return { id: featureId, points: priceAmount, qualifications, memberUnlockable: false, durationDays };
     }
     throw new HttpError(400, "Service not found.");
   });
 };
+
+const getExpiresAt = ({ durationDays }: UnlockableService, now: Date) => (
+  durationDays === null ? null : new Date(now.getTime() + durationDays * DAY_MS).toISOString()
+);
 
 const assertQualified = (user: User, services: UnlockableService[]) => {
   const eligible = services.every(service => !service.qualifications || service.qualifications.includes(`${user.level}_member`));
@@ -79,6 +92,7 @@ const assertMemberUnlockAllowed = (user: User, services: UnlockableService[]) =>
 /**
  * 以 iPoints 一次結帳解鎖一或多項服務：價格、購買資格與成員所有權都由 server 判斷。
  * 帶 `memberId` 時替黃金名單成員解鎖（需黃金會員以上、成員在名單中且已填出生日期），並記錄解鎖時的出生資料。
+ * 限期服務到期後可再次解鎖，期限自解鎖當下重新計算；有效期內重複解鎖視為已解鎖。
  * 鎖定會員資料後檢查重複解鎖與餘額，解鎖紀錄、扣點與流水帳在同一個資料庫交易中寫入。
  */
 export const unlockServices = async (user: User, payload: unknown, now = new Date()) => {
@@ -104,18 +118,19 @@ export const unlockServices = async (user: User, payload: unknown, now = new Dat
     }
 
     if (profile.points < points) throw conflict("Insufficient points.", "insufficient-points");
-    if (await serviceUnlockModel.hasAny(tx, accountId, featureIds, memberId ?? null)) {
+    if (await serviceUnlockModel.hasAnyActive(tx, accountId, featureIds, memberId ?? null)) {
       throw conflict("Service is already unlocked.", "already-unlocked");
     }
 
     for (const service of services) {
-      await serviceUnlockModel.insert(tx, {
+      await serviceUnlockModel.save(tx, {
         accountId,
         featureId: service.id,
         memberId: memberId ?? null,
         memberBirth,
         points: service.points,
         unlockedAt,
+        expiresAt: getExpiresAt(service, now),
       });
     }
 

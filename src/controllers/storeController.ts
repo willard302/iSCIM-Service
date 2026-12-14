@@ -3,7 +3,7 @@ import { getCurrentUser, requireSignedInUser } from "../services/authService.js"
 import { getMemberships, getPointPacks, getStoreServices } from "../services/contentService.js";
 import { unlockServices } from "../services/serviceUnlockService.js";
 import { completeIapPurchase, completeMembershipQuestionnaire, listCurrencyTransactions } from "../services/storeService.js";
-import { findOwnUnlockedFeatureIds } from "../services/unlockedFeatures.js";
+import { getOwnUnlockStatus } from "../services/unlockedFeatures.js";
 import { HttpError } from "../utils/httpError.js";
 
 const signedInUser = (req: Request, res: Response) => requireSignedInUser({ req, res });
@@ -23,7 +23,7 @@ export const getServiceCatalog = async (_req: Request, res: Response) => {
 /** 訪客一律為空 */
 export const getUnlockedServices = async (req: Request, res: Response) => {
   const user = await getCurrentUser({ req, res });
-  res.json({ featureIds: user.level === "guest" ? [] : await findOwnUnlockedFeatureIds(String(user.id)) });
+  res.json(user.level === "guest" ? { featureIds: [], expiresAt: {} } : await getOwnUnlockStatus(String(user.id)));
 };
 
 export const postServiceUnlock = async (req: Request, res: Response) => {

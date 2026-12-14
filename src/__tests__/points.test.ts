@@ -130,6 +130,6 @@ describe("unlocked services", () => {
     const member = await createMember({ level: "advanced", points: 100 });
     await request("POST", "/api/store/services/unlock", { token: member.token, body: { featureIds: [NUMBER_FEATURE] } });
     const unlocks = await request("GET", "/api/store/services/unlocked", { token: member.token });
-    assert.deepEqual(unlocks.body, { featureIds: [NUMBER_FEATURE] });
+    assert.deepEqual(unlocks.body, { featureIds: [NUMBER_FEATURE], expiresAt: {} });
   });
 });

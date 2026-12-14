@@ -37,7 +37,14 @@ export interface StoreServiceFeature {
 export interface StoreServiceCatalog {
   numberFeatures: StoreServiceFeature[];
   fiveElementFeatures: StoreServiceFeature[];
-  musicTherapy: { key: string; priceAmount: number; qualifications: string[] } | null;
+  /** `durationDays` 為解鎖後的有效天數，到期後需重新解鎖 */
+  musicTherapy: { key: string; priceAmount: number; durationDays: number; qualifications: string[] } | null;
+}
+
+export interface StoreServiceUnlockStatus {
+  featureIds: string[];
+  /** 限期服務的到期時間（ISO 8601），key 為服務 ID；永久解鎖的服務不列出 */
+  expiresAt: Record<string, string>;
 }
 
 export type IapStore = "app_store" | "play_store";

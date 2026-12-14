@@ -191,6 +191,7 @@
     "description": "music_therapy.description",
     "points": "music_therapy.points",
     "priceAmount": 100,
+    "durationDays": 30,
     "qualifications": ["advanced_member", "premium_member", "gold_member", "gold_plus_member", "platinum_member", "diamond_member"],
     "action": "store.unlock",
     "image": "/assets/images/home/custom_generated_bg.webp"

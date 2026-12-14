@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { generateKeyPairSync } from "node:crypto";
 import { describe, it } from "node:test";
-import { createMember, internal, request } from "./support.js";
+import { createMember, expireServiceUnlocks, internal, request, restoreLegacyServiceUnlocks } from "./support.js";
 
 const { resetRateLimits } = await import("../middlewares/rateLimit.js");
 
@@ -55,7 +55,7 @@ describe("store catalog", () => {
     for (const path of ["/api/store/memberships", "/api/store/point-packs", "/api/store/services"]) {
       assert.equal((await request("GET", path)).status, 200, path);
     }
-    assert.deepEqual((await request("GET", "/api/store/services/unlocked")).body, { featureIds: [] });
+    assert.deepEqual((await request("GET", "/api/store/services/unlocked")).body, { featureIds: [], expiresAt: {} });
   });
 });
 
@@ -107,6 +107,36 @@ describe("service unlock", () => {
     const results = await Promise.all(Array.from({ length: 4 }, () => unlock(member.token, { featureIds: [ADVANCED_FEATURE] })));
     assert.equal(results.filter(result => result.status === 200).length, 1);
     assert.equal((await request("GET", "/api/auth/me", { token: member.token })).body.points, 70);
+  });
+
+  it("unlocks music therapy for 30 days and allows renewing only after it expires", async () => {
+    const member = await createMember({ level: "advanced", points: 230 });
+    const unlockMusic = () => unlock(member.token, { featureIds: ["music_therapy"] });
+    const unlockStatus = async () => (await request("GET", "/api/store/services/unlocked", { token: member.token })).body;
+
+    // 分析圖為永久解鎖，不列出到期時間
+    assert.equal((await unlock(member.token, { featureIds: [ADVANCED_FEATURE] })).status, 200);
+    const { body: { unlockedAt } } = await unlockMusic();
+    const expectedExpiry = new Date(Date.parse(unlockedAt) + 30 * 86_400_000).toISOString();
+    assert.deepEqual(await unlockStatus(), {
+      featureIds: [ADVANCED_FEATURE, "music_therapy"],
+      expiresAt: { music_therapy: expectedExpiry },
+    });
+
+    const duplicate = await unlockMusic();
+    assert.equal(duplicate.status, 409);
+    assert.deepEqual(duplicate.body.data, { reason: "already-unlocked" });
+
+    await expireServiceUnlocks(member.id);
+    assert.deepEqual(await unlockStatus(), { featureIds: [ADVANCED_FEATURE], expiresAt: {} });
+
+    await restoreLegacyServiceUnlocks(member.id, 31);
+    assert.deepEqual(await unlockStatus(), { featureIds: [ADVANCED_FEATURE], expiresAt: {} });
+
+    const renewed = await unlockMusic();
+    assert.equal(renewed.status, 200);
+    assert.equal(renewed.body.balance, 0);
+    assert.ok(Date.parse((await unlockStatus()).expiresAt.music_therapy) >= Date.parse(expectedExpiry));
   });
 });
 

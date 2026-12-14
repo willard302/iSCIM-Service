@@ -119,3 +119,28 @@ export const createMember = async (options: { level?: string; points?: number; r
   assert.equal(signin.status, 200);
   return { id, email, token: signin.body.session.accessToken as string, inviteCode: signup.body.user.inviteCode as string };
 };
+
+/** 已解鎖音樂療法（付費版）的 advanced 會員 */
+export const createMusicTherapyMember = async (): Promise<TestMember> => {
+  const member = await createMember({ level: "advanced", points: 100 });
+  const unlocked = await request("POST", "/api/store/services/unlock", { token: member.token, body: { featureIds: ["music_therapy"] } });
+  assert.equal(unlocked.status, 200, JSON.stringify(unlocked.body));
+  return member;
+};
+
+/** 模擬新增到期時間前、於 `days` 天前購買的解鎖紀錄，並重新執行啟動時的資料表更新 */
+export const restoreLegacyServiceUnlocks = async (accountId: string, days: number) => {
+  const { getDb, query } = await import("../database/db.js");
+  const { SCHEMA_SQL } = await import("../database/schema.js");
+  await query(
+    "UPDATE service_unlocks SET expires_at = NULL, unlocked_at = now() - make_interval(days => $2) WHERE account_id = $1",
+    [accountId, days],
+  );
+  await (await getDb()).exec(SCHEMA_SQL);
+};
+
+/** 讓會員的限期服務立即到期 */
+export const expireServiceUnlocks = async (accountId: string) => {
+  const { query } = await import("../database/db.js");
+  await query("UPDATE service_unlocks SET expires_at = now() - interval '1 second' WHERE account_id = $1 AND expires_at IS NOT NULL", [accountId]);
+};

@@ -86,7 +86,7 @@ const isSameBirth = (a: MemberBirthSnapshot, b: MemberBirthSnapshot) => MEMBER_B
  */
 const assertBirthUnchanged = async (tx: Queryable, accountId: string, storedMembers: GoldListMember[], nextMembers: GoldListMember[]) => {
   const lockedBirthByMember = new Map<string, MemberBirthSnapshot>();
-  for (const record of await serviceUnlockModel.findByAccount(accountId, tx)) {
+  for (const record of await serviceUnlockModel.findActiveByAccount(accountId, tx)) {
     if (record.memberId === null || lockedBirthByMember.has(record.memberId)) continue;
     const stored = storedMembers.find(member => String(member.id) === record.memberId);
     const snapshot = record.memberBirth ?? (stored ? getMemberBirthSnapshot(stored) : null);

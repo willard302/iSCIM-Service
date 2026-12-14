@@ -1,4 +1,4 @@
-import { isUuid, query, toIsoString, type Queryable } from "../database/db.js";
+import { isUuid, query, toIsoString, toNullableIsoString, type Queryable } from "../database/db.js";
 
 // ---- 點數流水帳 ----
 
@@ -109,6 +109,8 @@ export interface ServiceUnlockRecord {
   featureId: string;
   memberId: string | null;
   memberBirth: MemberBirthSnapshot | null;
+  /** 限期服務的到期時間；null 為永久解鎖 */
+  expiresAt: string | null;
 }
 
 export interface ServiceUnlockInput extends ServiceUnlockRecord {
@@ -117,30 +119,49 @@ export interface ServiceUnlockInput extends ServiceUnlockRecord {
   unlockedAt: string;
 }
 
+interface ServiceUnlockRow {
+  feature_id: string;
+  member_id: string | null;
+  member_birth: MemberBirthSnapshot | null;
+  expires_at: Date | null;
+}
+
+const ACTIVE_UNLOCK = "(expires_at IS NULL OR expires_at > now())";
+
 export const serviceUnlockModel = {
-  async findByAccount(accountId: string, tx: Queryable = { query }): Promise<ServiceUnlockRecord[]> {
+  /** 有效的解鎖紀錄，不含已到期的限期服務 */
+  async findActiveByAccount(accountId: string, tx: Queryable = { query }): Promise<ServiceUnlockRecord[]> {
     if (!isUuid(accountId)) return [];
-    const { rows } = await tx.query<{ feature_id: string; member_id: string | null; member_birth: MemberBirthSnapshot | null }>(
-      "SELECT feature_id, member_id, member_birth FROM service_unlocks WHERE account_id = $1 ORDER BY seq",
+    const { rows } = await tx.query<ServiceUnlockRow>(
+      `SELECT feature_id, member_id, member_birth, expires_at FROM service_unlocks
+       WHERE account_id = $1 AND ${ACTIVE_UNLOCK} ORDER BY seq`,
       [accountId],
     );
-    return rows.map(row => ({ featureId: row.feature_id, memberId: row.member_id, memberBirth: row.member_birth }));
+    return rows.map(row => ({
+      featureId: row.feature_id,
+      memberId: row.member_id,
+      memberBirth: row.member_birth,
+      expiresAt: toNullableIsoString(row.expires_at),
+    }));
   },
 
-  /** 任一項已解鎖時回傳 true；呼叫前須在同一交易中鎖定會員資料列 */
-  async hasAny(tx: Queryable, accountId: string, featureIds: string[], memberId: string | null): Promise<boolean> {
+  /** 任一項已解鎖且未到期時回傳 true；呼叫前須在同一交易中鎖定會員資料列 */
+  async hasAnyActive(tx: Queryable, accountId: string, featureIds: string[], memberId: string | null): Promise<boolean> {
     const { rows } = await tx.query(
       `SELECT 1 FROM service_unlocks
-       WHERE account_id = $1 AND feature_id = ANY($2::text[]) AND COALESCE(member_id, '') = $3 LIMIT 1`,
+       WHERE account_id = $1 AND feature_id = ANY($2::text[]) AND COALESCE(member_id, '') = $3 AND ${ACTIVE_UNLOCK} LIMIT 1`,
       [accountId, featureIds, memberId ?? ""],
     );
     return rows.length > 0;
   },
 
-  async insert(tx: Queryable, input: ServiceUnlockInput) {
+  /** 寫入解鎖紀錄；已到期的限期服務以新的點數與期限覆蓋。呼叫前須以 `hasAnyActive` 確認沒有有效的解鎖 */
+  async save(tx: Queryable, input: ServiceUnlockInput) {
     await tx.query(
-      `INSERT INTO service_unlocks (id, account_id, feature_id, member_id, member_birth, points, unlocked_at)
-       VALUES (gen_random_uuid(), $1, $2, $3, $4, $5, $6)`,
+      `INSERT INTO service_unlocks (id, account_id, feature_id, member_id, member_birth, points, unlocked_at, expires_at)
+       VALUES (gen_random_uuid(), $1, $2, $3, $4, $5, $6, $7)
+       ON CONFLICT (account_id, feature_id, COALESCE(member_id, '')) DO UPDATE
+       SET points = EXCLUDED.points, unlocked_at = EXCLUDED.unlocked_at, expires_at = EXCLUDED.expires_at`,
       [
         input.accountId,
         input.featureId,
@@ -148,6 +169,7 @@ export const serviceUnlockModel = {
         input.memberBirth === null ? null : JSON.stringify(input.memberBirth),
         input.points,
         input.unlockedAt,
+        input.expiresAt,
       ],
     );
   },

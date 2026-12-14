@@ -135,7 +135,7 @@ CONTRACT_BASE_URL=http://localhost:3001 CONTRACT_MAIL_OUTBOX_DIR=/tmp/iscim-outb
 
 ## 音樂 `/api/music`
 
-與前端專案 `/api/music/*` 相同的契約（前端專案原樣轉送）：系統音樂、推薦清單（公開）、demo 上傳音樂（advanced 以上）、個人播放清單與預約播放（需登入，存於 `music_playlists`、`music_schedules`，刪除帳號時一併刪除）。曲目一律取自 `data/content/` 的音樂目錄。
+與前端專案 `/api/music/*` 相同的契約（前端專案原樣轉送）：公開版為系統音樂與推薦清單（不需登入）；付費版為 demo 上傳音樂、個人播放清單與預約播放，需在商城解鎖音樂療法（`data/content/store-services.json` 的 `musicTherapy`，`durationDays` 天內有效），未解鎖或已到期回 `403`（資料保留，重新解鎖後恢復；存於 `music_playlists`、`music_schedules`，刪除帳號時一併刪除）。曲目一律取自 `data/content/` 的音樂目錄。
 
 ## 點數、商城、黃金名單與脈輪檢測
 
