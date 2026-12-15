@@ -42,35 +42,5 @@
     "tags": [],
     "joinedAt": "2026-03-09T06:10:00.000Z",
     "status": "active"
-  },
-  {
-    "id": "demo-member-004",
-    "name": "張家豪",
-    "gender": "male",
-    "birthDate": "1978-01-30",
-    "birthTime": "05:10",
-    "uncertainTime": false,
-    "country": "TW",
-    "city": "Tainan",
-    "location": "Tainan, TW",
-    "coords": "22.98, 120.18",
-    "tags": [],
-    "joinedAt": "2026-04-22T12:00:00.000Z",
-    "status": "active"
-  },
-  {
-    "id": "demo-member-005",
-    "name": "李思妤",
-    "gender": "female",
-    "birthDate": "2001-12-08",
-    "birthTime": "14:25",
-    "uncertainTime": false,
-    "country": "TW",
-    "city": "Hsinchu",
-    "location": "Hsinchu, TW",
-    "coords": "24.82, 120.98",
-    "tags": [],
-    "joinedAt": "2026-05-30T08:40:00.000Z",
-    "status": "inactive"
   }
 ]
