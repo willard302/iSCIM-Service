@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { request as httpRequest } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -21,6 +21,8 @@ const CRASH_HESITATION_FEATURE = "82e6b0cd-4d7f-4e2f-bc21-67d9dfbc3001";
 
 interface Card { id: string; permission: boolean; requiredLevel?: string; imageUrl?: string; crashHesitation?: unknown }
 
+const readChart = (path: string) => readFile(join(process.cwd(), "public/charts", path));
+const readDemoMemberChart = (path: string) => readChart(`demo-user-01/gold-list/demo-member-01/${path}`);
 const fetchPath = (path: string, init?: RequestInit) => fetch(new URL(path, baseUrlForTests()), init);
 const cardOf = (cards: Card[], id: string) => cards.find(card => card.id === id) as Card;
 const today = () => new Date().toISOString().slice(0, 10);
@@ -157,11 +159,19 @@ describe("five elements", () => {
 
   it("serves an image for every opened gift card in each scope", async () => {
     const { token } = await createMember({ level: "premium" });
-    for (const scope of ["self", "today", "calculation"]) {
+    const folders = { self: "demo-user-01", today: "today", calculation: "calculation" };
+    for (const [scope, folder] of Object.entries(folders)) {
       const cards = (await request("GET", `/api/cosmos/five-elements/advanced-cards?scope=${scope}`, { token })).body as Card[];
       for (const card of cards.filter(({ permission }) => permission)) {
         assert.ok(card.imageUrl, `${scope} ${card.id}`);
-        assert.equal((await fetchPath(card.imageUrl)).status, 200, `${scope} ${card.id}`);
+        const image = await fetchPath(card.imageUrl);
+        assert.equal(image.status, 200, `${scope} ${card.id}`);
+        const fileName = decodeURIComponent(new URL(card.imageUrl, "http://x").pathname.split("/").pop()!);
+        assert.deepEqual(
+          Buffer.from(await image.arrayBuffer()),
+          await readChart(`${folder}/five-elements/${fileName}`),
+          `${scope} ${card.id}`,
+        );
       }
     }
   });
@@ -196,6 +206,45 @@ describe("gold list member analysis", () => {
     assert.equal(String(analysis.body.member.id), memberId);
     assert.deepEqual(analysis.body.member.unlockedFeatureIds, []);
     assert.ok(analysis.body.numbers.length > 0 && analysis.body.fiveElements.length > 0);
+  });
+
+  it("serves every member the shared demo member charts", async () => {
+    const gold = await createMember({ level: "gold", points: 300 });
+    const memberId = String((await request("GET", "/api/gold-list", { token: gold.token })).body[0].id);
+    const analysisPath = `/api/gold-list/members/${encodeURIComponent(memberId)}/analysis`;
+
+    const before = (await request("GET", analysisPath, { token: gold.token })).body as { numbers: Card[]; fiveElements: Card[] };
+    // 數字卡片皆需會員等級或點數解鎖，等級贈送的圖為簽章網址；五行的免費卡片為公開網址
+    const oddEven = cardOf(before.numbers, "odd_even");
+    const eightWords = cardOf(before.fiveElements, "eight_words");
+    assert.match(oddEven.imageUrl ?? "", /^\/api\/charts\/gold-list-member\/numbers\/odd_even\.png\?exp=\d+&sig=[\w-]+$/);
+    assert.equal(eightWords.imageUrl, "/api/charts/gold-list-member/five-elements/eight_words.jpg");
+    assert.equal(cardOf(before.numbers, "five_traits").imageUrl, undefined);
+    assert.equal((await fetchPath("/api/charts/gold-list-member/numbers/odd_even.png")).status, 403);
+    for (const [url, path] of [
+      [oddEven.imageUrl, "numbers/odd_even.png"],
+      [eightWords.imageUrl, "five-elements/eight_words.jpg"],
+    ] as const) {
+      const image = await fetchPath(url!);
+      assert.equal(image.status, 200);
+      assert.deepEqual(Buffer.from(await image.arrayBuffer()), await readDemoMemberChart(path));
+    }
+    assert.equal(cardOf(before.fiveElements, "aura").imageUrl, undefined);
+    assert.equal((await fetchPath("/api/charts/gold-list-member/five-elements/aura.jpg")).status, 403);
+    assert.equal((await fetchPath("/api/charts/gold-list-member/five-elements/missing.jpg")).status, 404);
+    assert.equal((await fetchPath("/api/charts/gold-list-member/music/aura.jpg")).status, 404);
+
+    const unlocked = await request("POST", "/api/store/services/unlock", {
+      token: gold.token,
+      body: { featureIds: [AURA_FEATURE], memberId },
+    });
+    assert.equal(unlocked.status, 200, JSON.stringify(unlocked.body));
+    const after = (await request("GET", analysisPath, { token: gold.token })).body as { fiveElements: Card[] };
+    const aura = cardOf(after.fiveElements, "aura");
+    assert.match(aura.imageUrl ?? "", /^\/api\/charts\/gold-list-member\/five-elements\/aura\.jpg\?exp=\d+&sig=[\w-]+$/);
+    const auraImage = await fetchPath(aura.imageUrl!);
+    assert.equal(auraImage.status, 200);
+    assert.deepEqual(Buffer.from(await auraImage.arrayBuffer()), await readDemoMemberChart("five-elements/aura.jpg"));
   });
 });
 

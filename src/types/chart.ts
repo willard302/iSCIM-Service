@@ -16,3 +16,9 @@ export interface DemoChart {
   fileName: string;
   url: string;
 }
+
+/** 分析圖表的主題資料夾 */
+export type ChartCategory = "numbers" | "five-elements";
+
+/** 分析對象：會員本人、今日、試算、黃金名單成員（demo 期間所有帳號依分析對象共用同一組素材） */
+export type ChartSubject = "self" | "today" | "calculation" | "gold-list-member";

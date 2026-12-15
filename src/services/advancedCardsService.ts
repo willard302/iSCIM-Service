@@ -1,3 +1,4 @@
+import type { ChartCategory, ChartSubject } from "../types/chart.js";
 import type { AdvancedCard, AdvancedCardScope, CosmosFeatureTheme, NumberCalculateRequest } from "../types/cosmos.js";
 import type { NumberChartSetKind, NumberChartSetResult } from "../types/numberChart.js";
 import type { StoreServiceCatalog } from "../types/store.js";
@@ -19,6 +20,7 @@ import { findMemberUnlockedFeatureIds, findOwnUnlockedFeatureIds } from "./unloc
  * - 在商城上架的卡片以點數解鎖，買單項或組合包皆可
  * - 未解鎖時不回傳分析結果（`imageUrl`、`crashHesitation`）；付費卡片的 `imageUrl` 為有時效的簽章網址
  * - 數字卡片的圖改由圖卡組產生：個人（本人生日，需簽章）、今日與試算（只產生會員等級贈送的卡片；需等級的圖同樣簽章）
+ * - 五行卡片與黃金名單成員的圖為分析對象的 demo 靜態圖（見 `models/chartsModel.ts`），網址見 `toSubjectChartPath`
  */
 
 const CARD_LOADERS: Record<CosmosFeatureTheme, () => Promise<AdvancedCard[]>> = {
@@ -27,16 +29,30 @@ const CARD_LOADERS: Record<CosmosFeatureTheme, () => Promise<AdvancedCard[]>> = 
 };
 
 export const ADVANCED_CARD_SCOPES: readonly AdvancedCardScope[] = ["self", "today", "calculation"];
-const FIVE_ELEMENTS_CHART_PREFIX = "/api/charts/five-elements/";
 const USER_SET_PREFIX = "user-";
+
+export const CHART_CATEGORY_BY_THEME: Record<CosmosFeatureTheme, ChartCategory> = {
+  numbers: "numbers",
+  five_elements: "five-elements",
+};
 
 export const isAdvancedCardScope = (value: unknown): value is AdvancedCardScope =>
   ADVANCED_CARD_SCOPES.includes(value as AdvancedCardScope);
 
-export const toScopedFiveElementsChartPath = (imageUrl: string, scope: AdvancedCardScope): string => {
-  if (!imageUrl.startsWith(FIVE_ELEMENTS_CHART_PREFIX)) return imageUrl;
-  const fileName = imageUrl.slice(FIVE_ELEMENTS_CHART_PREFIX.length);
-  return `${FIVE_ELEMENTS_CHART_PREFIX}${scope}/${encodeURIComponent(fileName)}`;
+/** 目錄的 `imageUrl` 為 `/api/charts/{category}/{fileName}`，只用來指定檔名 */
+const getCatalogFileName = (theme: CosmosFeatureTheme, card: AdvancedCard) => {
+  const prefix = `/api/charts/${CHART_CATEGORY_BY_THEME[theme]}/`;
+  return card.imageUrl?.startsWith(prefix) ? card.imageUrl.slice(prefix.length) : undefined;
+};
+
+/**
+ * 分析對象的靜態圖網址：黃金名單成員為 `/api/charts/gold-list-member/{category}/{fileName}`，
+ * 五行的本人、今日、試算為 `/api/charts/five-elements/{scope}/{fileName}`；數字的本人、今日、試算改用圖卡組，沒有靜態圖網址。
+ */
+export const toSubjectChartPath = (theme: CosmosFeatureTheme, subject: ChartSubject, fileName: string) => {
+  const file = encodeURIComponent(fileName);
+  if (subject === "gold-list-member") return `/api/charts/gold-list-member/${CHART_CATEGORY_BY_THEME[theme]}/${file}`;
+  return theme === "five_elements" ? `/api/charts/five-elements/${subject}/${file}` : undefined;
 };
 
 /** 各卡片對應的商城服務 ID；不在商城上架的卡片為會員方案贈送項目，不在此表 */
@@ -61,18 +77,17 @@ export const buildAdvancedCards = async (
   theme: CosmosFeatureTheme,
   level: UserLevel,
   unlockedFeatureIds: ReadonlySet<string>,
-  scope: AdvancedCardScope = "self",
+  subject: ChartSubject = "self",
 ): Promise<AdvancedCard[]> => {
   const [featureIdsByCard, cards] = await Promise.all([getFeatureIdsByCard(theme), CARD_LOADERS[theme]()]);
 
   return cards.map((card) => {
     const featureIds = featureIdsByCard.get(card.id);
     const permission = featureIds ? featureIds.some(id => unlockedFeatureIds.has(id)) : canViewGift(card, level);
-    const { crashHesitation, imageUrl, minLevel, ...rest } = card;
+    const { crashHesitation, imageUrl: _catalogImage, minLevel, ...rest } = card;
     const signed = Boolean(featureIds) || isLevelGated(card);
-    const chartPath = imageUrl && theme === "five_elements"
-      ? toScopedFiveElementsChartPath(imageUrl, scope)
-      : imageUrl;
+    const fileName = getCatalogFileName(theme, card);
+    const chartPath = fileName ? toSubjectChartPath(theme, subject, fileName) : undefined;
     return {
       ...rest,
       permission,
@@ -102,16 +117,14 @@ export const getFiveElementsCards = async (user: User, scopeValue: unknown): Pro
 export type ChartAccess = "public" | "signed";
 
 /**
- * 五行圖表（`/api/charts/five-elements/:scope/:fileName`）的存取規則：任一張不限等級的贈送卡片使用的圖可公開取得；
+ * 分析對象靜態圖的存取規則：任一張不限等級的贈送卡片使用的圖可公開取得；
  * 只被付費或限定等級的卡片使用的圖需簽章；沒有卡片使用的圖回 null。
  */
-export const findFiveElementsChartAccess = async (path: string): Promise<ChartAccess | null> => {
-  const [featureIdsByCard, cards] = await Promise.all([getFeatureIdsByCard("five_elements"), CARD_LOADERS.five_elements()]);
+export const findChartAccess = async (theme: CosmosFeatureTheme, fileName: string): Promise<ChartAccess | null> => {
+  const [featureIdsByCard, cards] = await Promise.all([getFeatureIdsByCard(theme), CARD_LOADERS[theme]()]);
   let access: ChartAccess | null = null;
   for (const card of cards) {
-    if (!card.imageUrl) continue;
-    const cardPaths = ADVANCED_CARD_SCOPES.map(scope => toScopedFiveElementsChartPath(card.imageUrl ?? "", scope));
-    if (!cardPaths.includes(path)) continue;
+    if (getCatalogFileName(theme, card) !== fileName) continue;
     if (!featureIdsByCard.has(card.id) && !isLevelGated(card)) return "public";
     access = "signed";
   }
@@ -127,10 +140,10 @@ export const isSignedNumberChart = async (setId: string, fileName: string) => {
   return (await CARD_LOADERS.numbers()).some(card => card.id === cardId && isLevelGated(card));
 };
 
-/** 有權限的卡片換成圖卡組的圖；圖卡組沒有的卡片不回傳圖片網址 */
+/** 有權限的卡片附上圖卡組的圖；圖卡組沒有的卡片不回傳圖片網址 */
 const attachSetImages = async (cards: AdvancedCard[], set: NumberChartSetResult | null): Promise<AdvancedCard[]> => {
   const urlByCard = new Map(set?.cards.map(card => [card.cardId, card.url]));
-  return Promise.all(cards.map(async ({ imageUrl: _staticImage, ...card }) => {
+  return Promise.all(cards.map(async (card) => {
     const url = card.permission && set ? urlByCard.get(card.id) : undefined;
     if (!set || !url) return card;
     return { ...card, imageUrl: await isSignedNumberChart(set.setId, url.split("/").pop()!) ? signChartPath(url) : url };
@@ -182,7 +195,10 @@ export const getCalculatedNumberCards = async (user: User, payload: unknown): Pr
 
 // ---- 黃金名單成員 ----
 
-/** 成員的進階分析卡片：`permission` 依名單擁有者的會員等級與替該成員解鎖的服務計算 */
+/**
+ * 成員的進階分析卡片：`permission` 依名單擁有者的會員等級與替該成員解鎖的服務計算；
+ * 圖表為黃金名單成員的 demo 素材（所有成員相同）。
+ */
 export const getGoldListMemberAnalysis = async (owner: User, memberId: string) => {
   const ownerId = String(owner.id);
   const member = await findListedMember(ownerId, memberId);
@@ -191,8 +207,8 @@ export const getGoldListMemberAnalysis = async (owner: User, memberId: string) =
   const unlockedFeatureIds = (await findMemberUnlockedFeatureIds(ownerId)).get(memberId) ?? [];
   const unlocked = new Set(unlockedFeatureIds);
   const [numbers, fiveElements] = await Promise.all([
-    buildAdvancedCards("numbers", owner.level, unlocked),
-    buildAdvancedCards("five_elements", owner.level, unlocked),
+    buildAdvancedCards("numbers", owner.level, unlocked, "gold-list-member"),
+    buildAdvancedCards("five_elements", owner.level, unlocked, "gold-list-member"),
   ]);
   return { member: { ...member, unlockedFeatureIds }, numbers, fiveElements };
 };

@@ -55,15 +55,15 @@ export const getCurrentHoroscopeHistory = async (query: Record<string, unknown>)
   let date: string | undefined;
 
   if (queryDate !== undefined) {
-    if (!isIsoDate(queryDate)) throw new HttpError(400, "日期格式無效，請使用 YYYY-MM-DD。");
+    if (!isIsoDate(queryDate)) throw new HttpError(400, "Date must be YYYY-MM-DD.");
     date = queryDate;
   }
 
   let offset = 0;
   if (offsetValue !== undefined) {
-    if (typeof offsetValue !== "string" || !/^\d+$/.test(offsetValue)) throw new HttpError(400, "offset 必須是非負整數。");
+    if (typeof offsetValue !== "string" || !/^\d+$/.test(offsetValue)) throw new HttpError(400, "Offset must be a non-negative integer.");
     offset = Number(offsetValue);
-    if (!Number.isSafeInteger(offset)) throw new HttpError(400, "offset 超出有效範圍。");
+    if (!Number.isSafeInteger(offset)) throw new HttpError(400, "Offset is out of range.");
   }
 
   const matchingRecords = (await getNumberCurrentHoroscopeHistory() as NumberHoroscopeHistoryRecord[])

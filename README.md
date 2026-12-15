@@ -54,27 +54,35 @@ storage/numbers/
 └─ users/{userId}.json   # { setId, inputDigest }
 ```
 
-目前的產生器（`services/numberChartGenerator.ts`）為 demo，依圖卡組種類複製範本圖：`today` → `public/charts/today/numbers`、`calculation` → `public/charts/calculation/numbers`、`user` → `public/charts/demo-user-01/numbers`；正式版只需替換 `generateCard`。`cardIds` 可用的 ID 為該種類範本資料夾中的檔名（不含副檔名）。
+目前的產生器（`services/numberChartGenerator.ts`）為 demo，依圖卡組種類複製分析對象的範本圖（見[Demo 靜態圖](#demo-靜態圖)）：`today` → `public/charts/today/numbers`、`calculation` → `public/charts/calculation/numbers`、`user` → `public/charts/demo-user-01/numbers`（每位會員各自一組，內容相同）；正式版只需替換 `generateCard`。`cardIds` 可用的 ID 為該種類範本資料夾中的檔名（不含副檔名）。
 
 替換範本圖後，已產生的圖卡組不會自動更新（同一網址內容不變）：`today`、`calculation` 會依保留期限過期重建，`user` 為永久，需清除 `STORAGE_DIR/numbers/` 才會改用新範本。
 
 ## Demo 靜態圖
 
-`public/charts/{scope}/{category}/{fileName}` 下的固定圖檔：
+本服務目前為 demo，分析圖表尚未依出生資料產生，**所有帳號依分析對象讀取同一組素材**（對應關係只定義在 `src/models/chartsModel.ts`）：
 
-- `scope`：`today`（今日）、`calculation`（試算）、`demo-user-01`（demo 會員本人）
-- `category`：`numbers`、`five-elements`
+| 分析對象 | 素材資料夾（`public/charts/` 下） | 使用者端網址 |
+| --- | --- | --- |
+| 今日 | `today/{category}` | 數字：`today` 圖卡組；五行：`/api/charts/five-elements/today/:fileName` |
+| 試算 | `calculation/{category}` | 數字：`calculation` 圖卡組；五行：`/api/charts/five-elements/calculation/:fileName` |
+| 會員本人（每位會員） | `demo-user-01/{category}` | 數字：`user` 圖卡組；五行：`/api/charts/five-elements/self/:fileName` |
+| 黃金名單成員（每位會員的每位成員） | `demo-user-01/gold-list/demo-member-01/{category}` | `/api/charts/gold-list-member/:category/:fileName` |
 
-黃金名單圖檔使用 `public/charts/gold-list/{memberId}/{category}/{fileName}`，例如：
-`GET /api/charts/gold-list/demo-member-01/five-elements/reci.png`。
-`GET /api/charts` 也會列出黃金名單圖檔，項目包含 `scope: "gold-list"` 與 `memberId`。
+- `category`：`numbers`、`five-elements`；檔名為進階卡片目錄（`data/content/cosmos/*.json`）`imageUrl` 的檔名。
+- 五行與黃金名單成員的圖：任一張不限等級的贈送卡片使用的圖可公開取得；只被付費或限定等級的卡片使用的圖需卡片 API 發出的簽章（`exp`、`sig`，否則 `403`）；沒有卡片使用的圖 `404`。
+- 替換 demo 素材只需換掉對應資料夾中的同名檔案。
+
+另有瀏覽用的靜態圖 API，依資料夾直接取圖：`public/charts/{scope}/{category}/{fileName}`（`scope`：`today`、`calculation`、`demo-user-01`），黃金名單為 `public/charts/demo-user-01/gold-list/{memberId}/{category}/{fileName}`，例如
+`GET /api/charts/gold-list/demo-member-01/five-elements/reci.png`。`GET /api/charts` 會列出這些圖檔，黃金名單的項目包含 `scope: "gold-list"` 與 `memberId`。
 
 | 方法與路徑 | Response |
 | --- | --- |
 | `GET /api/charts` | `{ success, result: { scope, memberId?, category, fileName, url }[] }` |
 | `GET /api/charts/:scope/:category/:fileName` | 圖檔；不存在時 `404` |
 | `GET /api/charts/gold-list/:memberId/:category/:fileName` | 黃金名單圖檔；不存在時 `404` |
-| `GET /api/charts/five-elements/:scope/:fileName` | 五行進階卡片的圖（`scope`：`self`／`today`／`calculation`，`self` 目前使用 `demo-user-01` 的圖）；只被付費卡片使用的圖需 Query `exp`、`sig`（`403`），沒有卡片使用的圖 `404` |
+| `GET /api/charts/five-elements/:scope/:fileName` | 五行進階卡片的圖（`scope`：`self`／`today`／`calculation`）；存取規則見上方 |
+| `GET /api/charts/gold-list-member/:category/:fileName` | 黃金名單成員分析卡片的圖（`category`：`numbers`／`five-elements`）；存取規則見上方 |
 
 ## 公開內容 `/api/content`
 
@@ -102,7 +110,7 @@ storage/numbers/
 
 地點查詢的 POST 僅執行唯讀查詢，不會寫入資料；無效輸入回 `400`，找不到城市座標回 `404`。
 
-tsm-static-2.0 的五行進階卡片以此取圖（本人 `self` 對應 `demo-user-01`）；數字進階卡片改用上方的圖卡組。
+tsm-static-2.0 的五行進階卡片以 `/api/charts/five-elements/:scope/:fileName` 取圖、黃金名單成員分析以 `/api/charts/gold-list-member/:category/:fileName` 取圖；數字進階卡片（本人、今日、試算）改用上方的圖卡組。
 
 ## 會員與認證 `/api/auth`、`/api/user`
 
@@ -171,7 +179,7 @@ App 內購買入帳會向 Apple／Google 確認交易，需設定 `APP_STORE_*`�
 | `GET /api/numbers/advanced-cards/today?date=` | 無 | 今日圖卡（日期只接受 UTC 今日前後一天），點數解鎖的卡片一律鎖住 |
 | `POST /api/numbers/advanced-cards/calculate` | 無（同一 IP 每 5 分鐘 30 次） | 試算圖卡，點數解鎖的卡片一律鎖住 |
 | `GET /api/cosmos/five-elements/advanced-cards?scope=` | 無 | 五行進階卡片，`scope` 預設 `self` |
-| `GET /api/gold-list/members/:memberId/analysis` | gold 以上 | 黃金名單成員的數字與五行卡片（依擁有者替該成員解鎖的服務） |
+| `GET /api/gold-list/members/:memberId/analysis` | gold 以上 | 黃金名單成員的數字與五行卡片（依擁有者替該成員解鎖的服務；圖表為所有成員共用的 demo 素材 `demo-member-01`） |
 | `GET /api/locations/countries`、`POST /cities`、`/coordinates`、`/reverse` | 無 | 與 `/api/content/locations/*` 相同 |
 | `GET /api/activities` | 無 | 與 `/api/content/activities` 相同 |
 | `POST`／`DELETE /api/user/avatar` | 登入 | 上傳（multipart `file`，image/*，≤5 MB）／刪除頭像；回傳 `{ avatar }` |

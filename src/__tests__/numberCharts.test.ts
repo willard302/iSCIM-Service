@@ -182,9 +182,12 @@ describe("demo chart templates", () => {
     assert.equal(goldListImage.status, 200);
     assert.deepEqual(
       Buffer.from(await goldListImage.arrayBuffer()),
-      await readTemplate("gold-list/demo-member-01", "five-elements", "reci.png"),
+      await readTemplate("demo-user-01/gold-list/demo-member-01", "five-elements", "reci.png"),
     );
     assert.equal((await fetch(`${root}/gold-list/unknown-member/five-elements/reci.png`)).status, 404);
+    assert.equal((await fetch(`${root}/demo-user-01/gold-list/reci.png`)).status, 404);
+    assert.ok(!listed.result.some((chart: { scope: string; category: string }) =>
+      chart.scope === "demo-user-01" && chart.category === "gold-list"));
     assert.equal(
       (await fetch(`${root}/gold-list/${encodeURIComponent("../..")}/src/app.ts`)).status,
       404,
