@@ -237,7 +237,12 @@ export const completeOAuthCallback = async (
   const failurePath = state?.linking ? WEB_LINK_FAILURE_PATH : WEB_SIGNIN_FAILURE_PATH;
   if (!state || !verifier || verifier.nonce !== state.nonce || !params.code) return failurePath;
 
-  const identity = await exchangeCode(provider, params.code, verifier);
+  const identity = await exchangeCode(provider, params.code, verifier).catch((error: unknown) => {
+    // 瀏覽器正在等待導向：對方逾時沒有回應時回到發起的頁面，而不是顯示錯誤 JSON
+    if (!(error instanceof HttpError) || error.statusCode !== 504) throw error;
+    console.error(`[completeOAuthCallback] ${flow.label} token endpoint timed out.`);
+    return null;
+  });
   if (!identity) return failurePath;
 
   try {

@@ -1,5 +1,6 @@
 import jwt from "jsonwebtoken";
 import { getAppleCredentials, type AppleCredentials } from "../config/oauth.js";
+import { postOAuthForm } from "../utils/oauthRequest.js";
 
 const AUTHORIZATION_ENDPOINT = "https://appleid.apple.com/auth/authorize";
 const TOKEN_ENDPOINT = "https://appleid.apple.com/auth/token";
@@ -107,23 +108,19 @@ export const appleOAuthClient = {
   /** 以授權碼換取使用者身分；授權碼無效、已使用，或 nonce 不符時回傳 null */
   async exchangeCode(request: { code: string; redirectUri: string; nonce: string }): Promise<AppleIdentity | null> {
     const credentials = getAppleCredentials();
-    const response = await fetch(TOKEN_ENDPOINT, {
-      method: "POST",
-      headers: { "content-type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        client_id: credentials.clientId,
-        client_secret: createClientSecret(credentials),
-        code: request.code,
-        redirect_uri: request.redirectUri,
-        grant_type: "authorization_code",
-      }),
-    });
+    const response = await postOAuthForm(TOKEN_ENDPOINT, {
+      client_id: credentials.clientId,
+      client_secret: createClientSecret(credentials),
+      code: request.code,
+      redirect_uri: request.redirectUri,
+      grant_type: "authorization_code",
+    }, "Apple");
 
     // Apple 對無效、過期或重複使用的授權碼回 400 invalid_grant
     if (response.status === 400) return null;
     if (!response.ok) throw new Error(`appleOAuthClient.exchangeCode failed: token endpoint returned ${response.status}.`);
 
-    const { id_token: idToken, refresh_token: refreshToken } = await response.json() as { id_token?: unknown; refresh_token?: unknown };
+    const { id_token: idToken, refresh_token: refreshToken } = response.json() as { id_token?: unknown; refresh_token?: unknown };
     if (typeof idToken !== "string") throw new Error("appleOAuthClient.exchangeCode failed: missing ID token.");
 
     // Apple 不支援 PKCE，改以 nonce 確認授權碼屬於本次發起的登入
@@ -148,16 +145,12 @@ export const appleOAuthClient = {
   /** 撤銷使用者對本 App 的 Apple 授權（App Store 審查準則 5.1.1(v)：刪除帳號時必須撤銷） */
   async revokeRefreshToken(refreshToken: string): Promise<void> {
     const credentials = getAppleCredentials();
-    const response = await fetch(REVOKE_ENDPOINT, {
-      method: "POST",
-      headers: { "content-type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        client_id: credentials.clientId,
-        client_secret: createClientSecret(credentials),
-        token: refreshToken,
-        token_type_hint: "refresh_token",
-      }),
-    });
+    const response = await postOAuthForm(REVOKE_ENDPOINT, {
+      client_id: credentials.clientId,
+      client_secret: createClientSecret(credentials),
+      token: refreshToken,
+      token_type_hint: "refresh_token",
+    }, "Apple");
 
     if (!response.ok) throw new Error(`appleOAuthClient.revokeRefreshToken failed: revoke endpoint returned ${response.status}.`);
   },

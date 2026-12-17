@@ -49,6 +49,9 @@ CREATE TABLE IF NOT EXISTS profiles (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
+-- 點數轉讓以 Email 查詢收款人；不設唯一限制，登入帳號的唯一性由 accounts.email 保證
+CREATE INDEX IF NOT EXISTS profiles_email_idx ON profiles (email);
+
 CREATE TABLE IF NOT EXISTS auth_sessions (
   id uuid PRIMARY KEY,
   account_id uuid NOT NULL REFERENCES accounts (id) ON DELETE CASCADE,

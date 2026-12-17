@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "main": "server.ts",
   "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "ts-node-dev --esm --respawn src/server.ts",
     "build": "rm -rf dist && tsc",

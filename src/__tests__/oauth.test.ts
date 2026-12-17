@@ -50,6 +50,25 @@ const appleRevocations: string[] = [];
 /** Apple 的 ID token 須帶發起授權時的 nonce；由 token endpoint 依 code 查詢 */
 const appleNonces = new Map<string, string>();
 
+let providerStalled = false;
+
+/** 模擬 Google／Apple 沒有回應，並縮短逾時以免測試等待 10 秒 */
+const withStalledProvider = async (run: () => Promise<void>) => {
+  const realTimeout = AbortSignal.timeout;
+  AbortSignal.timeout = () => {
+    const controller = new AbortController();
+    setTimeout(() => controller.abort(new DOMException("timed out", "TimeoutError")), 20);
+    return controller.signal;
+  };
+  providerStalled = true;
+  try {
+    await run();
+  } finally {
+    providerStalled = false;
+    AbortSignal.timeout = realTimeout;
+  }
+};
+
 const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
 const idToken = (payload: object) => `${encode({ alg: "none" })}.${encode(payload)}.signature`;
 
@@ -59,6 +78,14 @@ globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) =>
   const form = new URLSearchParams(String(init?.body ?? ""));
   const exp = Math.floor(Date.now() / 1000) + 600;
 
+  if (providerStalled && /googleapis\.com|appleid\.apple\.com/.test(url)) {
+    // 已送出 header 但內容遲遲不來，直到請求的 signal 中斷
+    assert.ok(init?.signal, "OAuth requests must have a timeout");
+    const { signal } = init;
+    return new Response(new ReadableStream({
+      start: controller => signal.addEventListener("abort", () => controller.error(signal.reason)),
+    }));
+  }
   if (url === "https://oauth2.googleapis.com/token") {
     const identity = googleCodes.get(form.get("code") ?? "");
     if (!identity) return new Response('{"error":"invalid_grant"}', { status: 400 });
@@ -226,6 +253,25 @@ describe("OAuth sign-in", () => {
 
     const { oauthState } = await startNative("google");
     assert.equal((await request("POST", "/api/auth/token/google", { body: { code: "unknown", oauthState } })).status, 401);
+  });
+
+  it("times out when the provider does not respond", async () => {
+    await withStalledProvider(async () => {
+      for (const provider of ["google", "apple"] as const) {
+        const { oauthState } = await startNative(provider);
+        const native = await request("POST", `/api/auth/token/${provider}`, { body: { code: "x", oauthState } });
+        assert.equal(native.status, 504, provider);
+      }
+
+      // 網頁版回到登入頁
+      const started = await request("POST", "/api/auth/google", { body: {} });
+      const state = new URL(started.body.redirectUrl).searchParams.get("state") ?? "";
+      const callback = await request("GET", `/api/auth/callback?code=x&state=${encodeURIComponent(state)}`, {
+        headers: { Cookie: readSetCookie(started.headers, "google-oauth")! },
+      });
+      assert.equal(callback.status, 302);
+      assert.equal(callback.headers.get("location"), "/#/auth/signin");
+    });
   });
 
   it("refuses Google emails that are not verified", async () => {

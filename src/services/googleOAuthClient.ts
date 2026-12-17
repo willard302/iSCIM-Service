@@ -1,4 +1,5 @@
 import { getGoogleCredentials } from "../config/oauth.js";
+import { postOAuthForm } from "../utils/oauthRequest.js";
 
 const AUTHORIZATION_ENDPOINT = "https://accounts.google.com/o/oauth2/v2/auth";
 const TOKEN_ENDPOINT = "https://oauth2.googleapis.com/token";
@@ -76,24 +77,20 @@ export const googleOAuthClient = {
   /** 以授權碼換取使用者身分；授權碼無效或已使用時回傳 null */
   async exchangeCode(request: { code: string; codeVerifier: string; redirectUri: string }): Promise<GoogleIdentity | null> {
     const { clientId, clientSecret } = getGoogleCredentials();
-    const response = await fetch(TOKEN_ENDPOINT, {
-      method: "POST",
-      headers: { "content-type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        client_id: clientId,
-        client_secret: clientSecret,
-        code: request.code,
-        code_verifier: request.codeVerifier,
-        redirect_uri: request.redirectUri,
-        grant_type: "authorization_code",
-      }),
-    });
+    const response = await postOAuthForm(TOKEN_ENDPOINT, {
+      client_id: clientId,
+      client_secret: clientSecret,
+      code: request.code,
+      code_verifier: request.codeVerifier,
+      redirect_uri: request.redirectUri,
+      grant_type: "authorization_code",
+    }, "Google");
 
     // Google 對無效、過期或重複使用的授權碼回 400 invalid_grant
     if (response.status === 400) return null;
     if (!response.ok) throw new Error(`googleOAuthClient.exchangeCode failed: token endpoint returned ${response.status}.`);
 
-    const { id_token: idToken } = await response.json() as { id_token?: unknown };
+    const { id_token: idToken } = response.json() as { id_token?: unknown };
     if (typeof idToken !== "string") throw new Error("googleOAuthClient.exchangeCode failed: missing ID token.");
 
     return toIdentity(decodeIdTokenPayload(idToken), clientId);
