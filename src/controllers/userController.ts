@@ -128,7 +128,7 @@ export const deleteUser = async (req: Request, res: Response) => {
   res.status(204).end();
 };
 
-/** multipart：`file`（image/*，≤5 MB）；回傳 `{ avatar }`，為帶版本參數的相對網址 */
+/** multipart：`file`（PNG、JPEG、WebP 或 GIF，≤5 MB）；回傳 `{ avatar }`，為帶版本參數的相對網址 */
 export const postAvatar = async (req: Request, res: Response) => {
   const account = await requireAuthenticatedAccount({ req, res });
   const file = (await readFormData(req))?.get("file");
@@ -137,10 +137,7 @@ export const postAvatar = async (req: Request, res: Response) => {
   if (file.type && !file.type.startsWith("image/")) throw new HttpError(400, "Avatar must be an image file.");
   if (file.size > AVATAR_MAX_BYTES) throw new HttpError(400, "Avatar image must not exceed 5 MB.");
 
-  res.json(await uploadAvatar(account.id, {
-    contentType: file.type || "image/jpeg",
-    data: new Uint8Array(await file.arrayBuffer()),
-  }));
+  res.json(await uploadAvatar(account.id, new Uint8Array(await file.arrayBuffer())));
 };
 
 export const removeAvatar = async (req: Request, res: Response) => {

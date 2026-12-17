@@ -11,10 +11,21 @@ const PASSTHROUGH_HEADERS = [
 export const getAsset = async (req: Request, res: Response) => {
   const assetPath = req.params.assetPath as unknown;
   const segments = Array.isArray(assetPath) ? assetPath.map(String) : [String(assetPath ?? "")];
-  const asset = await getPublicAsset(String(req.params.bucket ?? ""), segments, req.get("range"));
+  const version = typeof req.query.v === "string" ? req.query.v : undefined;
+  const asset = await getPublicAsset(String(req.params.bucket ?? ""), segments, {
+    range: req.get("range"),
+    version,
+    ifNoneMatch: req.get("if-none-match"),
+    ifModifiedSince: req.get("if-modified-since"),
+  });
+
+  if (asset.kind === "not-modified") {
+    res.status(304).set(asset.headers).end();
+    return;
+  }
 
   if (asset.kind === "file") {
-    res.set({ "Content-Type": asset.contentType, "Cache-Control": "public, max-age=3600" });
+    res.set({ ...asset.headers, "Content-Type": asset.contentType });
     res.send(Buffer.from(asset.data));
     return;
   }

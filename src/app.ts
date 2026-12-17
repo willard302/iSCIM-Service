@@ -3,6 +3,7 @@ import cors from 'cors';
 import { errorHandler } from './middlewares/error.js';
 import { requireChartsApiKey } from './middlewares/apiKey.js';
 import { authRateLimit } from './middlewares/rateLimit.js';
+import { securityHeaders } from './middlewares/securityHeaders.js';
 import assetRoutes from './routes/assetRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import chakraDetectionRoutes from './routes/chakraDetectionRoutes.js';
@@ -20,8 +21,11 @@ import storeRoutes from './routes/storeRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 
 const app = express();
-// 黃金名單整份以 JSON 送出，放寬預設的 100kb
-app.use(express.json({ limit: "1mb" }));
+app.disable('x-powered-by');
+app.use(securityHeaders);
+// 黃金名單整份以 JSON 送出（最多 1000 位成員），只有此路由放寬上限；已解析的 body 不會再被下一個 parser 處理
+app.use('/api/gold-list', express.json({ limit: "1mb" }));
+app.use(express.json({ limit: "100kb" }));
 app.use(express.urlencoded({ extended: true, limit: "200kb" }));
 
 // 公開內容與圖表：任何來源皆可讀取

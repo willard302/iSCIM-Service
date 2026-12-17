@@ -290,6 +290,79 @@ describe("avatar", () => {
     assert.equal((await uploadAvatar(member.token, oversized)).status, 400);
   });
 
+  it("accepts only raster images and detects the type from the content", async () => {
+    const member = await createMember();
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(document.cookie)</script></svg>';
+    assert.equal((await uploadAvatar(member.token, new Blob([svg], { type: "image/svg+xml" }), "a.svg")).status, 400);
+    // 宣告為點陣圖、內容卻是 SVG
+    assert.equal((await uploadAvatar(member.token, new Blob([svg], { type: "image/png" }), "a.png")).status, 400);
+
+    // 宣告的類型與內容不符時，以內容為準
+    const { avatar } = await (await uploadAvatar(member.token, new Blob([PNG_1X1], { type: "image/jpeg" }), "a.jpg")).json() as { avatar: string };
+    assert.equal((await fetchPath(avatar)).headers.get("content-type"), "image/png");
+
+    const signatures: Array<[string, Uint8Array<ArrayBuffer>]> = [
+      ["image/jpeg", Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0, 0x10])],
+      ["image/gif", new TextEncoder().encode("GIF89a\x01\x00\x01\x00")],
+      ["image/webp", new TextEncoder().encode("RIFF\x1a\x00\x00\x00WEBPVP8 ")],
+    ];
+    for (const [type, bytes] of signatures) {
+      const uploaded = await uploadAvatar(member.token, new Blob([bytes], { type }), "a.img");
+      assert.equal(uploaded.status, 200, type);
+      const { avatar: url } = await uploaded.json() as { avatar: string };
+      assert.equal((await fetchPath(url)).headers.get("content-type"), type);
+    }
+  });
+
+  it("does not serve avatars stored before the format restriction that are not raster images", async () => {
+    const member = await createMember();
+    const { query } = await import("../database/db.js");
+    await query(
+      "INSERT INTO avatars (account_id, content_type, data) VALUES ($1, 'image/svg+xml', $2)",
+      [member.id, Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>')],
+    );
+    const path = `/api/assets/avatar/${member.id}`;
+    assert.equal((await fetchPath(path)).status, 404);
+    assert.equal((await fetchPath(path, { headers: { "If-None-Match": "*" } })).status, 404);
+  });
+
+  it("caches versioned avatar URLs and answers conditional requests with 304", async () => {
+    const member = await createMember();
+    const { avatar } = await (await uploadAvatar(member.token, new Blob([PNG_1X1], { type: "image/png" }))).json() as { avatar: string };
+
+    const asset = await fetchPath(avatar);
+    const etag = asset.headers.get("etag");
+    assert.equal(asset.headers.get("cache-control"), "public, max-age=31536000, immutable");
+    assert.match(etag ?? "", /^"\d+"$/);
+    assert.equal(etag, `"${new URL(avatar, "http://x").searchParams.get("v")}"`);
+    assert.ok(asset.headers.get("last-modified"));
+
+    // 舊版本或未帶版本的網址不可長期快取，否則換頭像後仍顯示舊圖
+    const unversioned = await fetchPath(`/api/assets/avatar/${member.id}`);
+    assert.equal(unversioned.status, 200);
+    assert.equal(unversioned.headers.get("cache-control"), "public, max-age=3600");
+
+    const notModified = await fetchPath(avatar, { headers: { "If-None-Match": etag! } });
+    assert.equal(notModified.status, 304);
+    assert.equal(notModified.headers.get("etag"), etag);
+    assert.equal((await notModified.arrayBuffer()).byteLength, 0);
+    assert.equal((await fetchPath(avatar, { headers: { "If-None-Match": `W/${etag}` } })).status, 304);
+    const sinceModified = await fetchPath(avatar, { headers: { "If-Modified-Since": asset.headers.get("last-modified")! } });
+    assert.equal(sinceModified.status, 304);
+
+    // 換頭像後網址與 ETag 都改變，舊的 ETag 取得新圖
+    await new Promise(resolve => setTimeout(resolve, 5));
+    const { avatar: replaced } = await (await uploadAvatar(member.token, new Blob([PNG_1X1], { type: "image/png" }))).json() as { avatar: string };
+    assert.notEqual(replaced, avatar);
+    const refreshed = await fetchPath(avatar, { headers: { "If-None-Match": etag! } });
+    assert.equal(refreshed.status, 200);
+    assert.notEqual(refreshed.headers.get("etag"), etag);
+    assert.equal(refreshed.headers.get("cache-control"), "public, max-age=3600");
+
+    await request("DELETE", "/api/user/avatar", { token: member.token });
+    assert.equal((await fetchPath(replaced, { headers: { "If-None-Match": etag! } })).status, 404);
+  });
+
   it("removes the avatar with the account", async () => {
     const member = await createMember();
     const { avatar } = await (await uploadAvatar(member.token, new Blob([PNG_1X1], { type: "image/png" }))).json() as { avatar: string };
