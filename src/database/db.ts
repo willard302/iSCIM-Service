@@ -105,6 +105,15 @@ export const getDb = () => {
   return databasePromise;
 };
 
+/** 關閉連線池（行程結束前呼叫）；尚未連線時不做事 */
+export const closeDb = async () => {
+  const pending = databasePromise;
+  databasePromise = undefined;
+  if (!pending) return;
+  const database = await pending.catch(() => null);
+  await database?.close();
+};
+
 export const query = async <T>(sql: string, params: unknown[] = []) => (await getDb()).query<T>(sql, params);
 
 /** 點數餘額與流水帳等需要一起成功或一起失敗的寫入 */

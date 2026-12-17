@@ -1,4 +1,4 @@
-import { readdir, readFile } from "node:fs/promises";
+import { readdir, readFile, stat } from "node:fs/promises";
 import type {
   LocationCityRecord,
   LocationCoordinateRecord,
@@ -13,6 +13,34 @@ const cityCache = new Map<string, Promise<LocationCityRecord[]>>();
 const readJson = async <T>(path: string): Promise<T> => (
   JSON.parse(await readFile(new URL(path, CONTENT_DIRECTORY), "utf8")) as T
 );
+
+/** 快取內容由所有請求共用，凍結以防呼叫端修改後影響其他請求 */
+const deepFreeze = <T>(value: T): T => {
+  if (value && typeof value === "object" && !Object.isFrozen(value)) {
+    Object.freeze(value);
+    for (const child of Object.values(value)) deepFreeze(child);
+  }
+  return value;
+};
+
+const contentCache = new Map<string, { mtimeMs: number; size: number; data: Promise<unknown> }>();
+
+/**
+ * 商城、音樂、卡片目錄等內容檔：解析結果快取在記憶體，每次只 stat 確認檔案未變更；
+ * 換檔後不需重啟即生效。回傳的物件已凍結，需要修改時請先複製
+ */
+const readContent = async <T = unknown>(path: string): Promise<T> => {
+  const { mtimeMs, size } = await stat(new URL(path, CONTENT_DIRECTORY));
+  const cached = contentCache.get(path);
+  if (cached && cached.mtimeMs === mtimeMs && cached.size === size) return cached.data as Promise<T>;
+
+  const data = readJson<T>(path).then(deepFreeze);
+  contentCache.set(path, { mtimeMs, size, data });
+  data.catch(() => {
+    if (contentCache.get(path)?.data === data) contentCache.delete(path);
+  });
+  return data;
+};
 
 let countriesPromise: Promise<LocationCountryRecord[]> | undefined;
 let cityCodesPromise: Promise<Set<string>> | undefined;
@@ -53,25 +81,25 @@ const getCountryCities = async (country: string) => {
   return { country: record, cities: await cities };
 };
 
-export const getActivities = () => readJson("activities.json");
-export const getMemberships = () => readJson("store-memberships.json");
-export const getPointPacks = () => readJson("store-point-packs.json");
-export const getStoreServices = () => readJson("store-services.json");
-export const getDefaultMusic = () => readJson("music-default.json");
-export const getUploadedMusic = () => readJson("music-upload.json");
-export const getGoldListDefaultMembers = () => readJson("gold-list-default.json");
+export const getActivities = () => readContent("activities.json");
+export const getMemberships = () => readContent("store-memberships.json");
+export const getPointPacks = () => readContent("store-point-packs.json");
+export const getStoreServices = () => readContent("store-services.json");
+export const getDefaultMusic = () => readContent("music-default.json");
+export const getUploadedMusic = () => readContent("music-upload.json");
+export const getGoldListDefaultMembers = () => readContent("gold-list-default.json");
 export const getRecommendedPlaylists = async () => ({
-  numbers: await readJson("playlist-default-numbers.json"),
-  fiveElements: await readJson("playlist-default-five-elements.json"),
-  custom: await readJson("playlist-custom.json"),
+  numbers: await readContent("playlist-default-numbers.json"),
+  fiveElements: await readContent("playlist-default-five-elements.json"),
+  custom: await readContent("playlist-custom.json"),
 });
 
-export const getNumberAdvancedCards = () => readJson("cosmos/numbers-advanced-cards.json");
-export const getFiveElementAdvancedCards = () => readJson("cosmos/five-elements-advanced-cards.json");
+export const getNumberAdvancedCards = () => readContent("cosmos/numbers-advanced-cards.json");
+export const getFiveElementAdvancedCards = () => readContent("cosmos/five-elements-advanced-cards.json");
 
-export const getNumberProfileMetrics = () => readJson("numbers/profile-metrics.json");
-export const getNumberHoroscopeImages = () => readJson("numbers/horoscope-images.json");
-export const getNumberCurrentHoroscopeHistory = () => readJson("numbers/current-horoscope-history.json");
+export const getNumberProfileMetrics = () => readContent("numbers/profile-metrics.json");
+export const getNumberHoroscopeImages = () => readContent("numbers/horoscope-images.json");
+export const getNumberCurrentHoroscopeHistory = () => readContent("numbers/current-horoscope-history.json");
 
 export const getAllCountries = async () => (
   (await getCountries()).map(country => ({ value: country.code, label: country.name }))
