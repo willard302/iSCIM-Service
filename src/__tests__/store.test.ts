@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import { createMember, expireServiceUnlocks, internal, request, restoreLegacyServiceUnlocks } from "./support.js";
 
 const { resetRateLimits } = await import("../middlewares/rateLimit.js");
+const { getGoldListDefaultMembers } = await import("../services/contentService.js");
 
 const ADVANCED_FEATURE = "82e6b0cd-4d7f-4e2f-bc21-67d9dfbc3001";
 const PREMIUM_FEATURE = "82e6b0cd-4d7f-4e2f-bc21-67d9dfbc3002";
@@ -151,7 +152,8 @@ describe("gold list", () => {
     const gold = await createMember({ level: "gold" });
     const list = await request("GET", "/api/gold-list", { token: gold.token });
     assert.equal(list.status, 200);
-    assert.equal(list.body.length, 5);
+    // 預設名單內容會更換，筆數以預設檔為準
+    assert.equal(list.body.length, (await getGoldListDefaultMembers() as unknown[]).length);
     assert.equal((await request("PUT", "/api/gold-list", { token: gold.token, body: {} })).status, 400);
   });
 

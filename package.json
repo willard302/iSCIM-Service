@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "ts-node-dev --esm --respawn src/server.ts",
-    "build": "tsc",
+    "build": "rm -rf dist && tsc",
     "start": "npm run build && node dist/server.js",
-    "test": "tsc && node --test \"dist/__tests__/*.test.js\""
+    "test": "npm run build && node --test \"dist/__tests__/*.test.js\""
   },
   "repository": {
     "type": "git",
