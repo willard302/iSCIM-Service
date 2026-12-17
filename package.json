@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "ts-node-dev --esm --respawn src/server.ts",
     "build": "rm -rf dist && tsc",
-    "start": "npm run build && node dist/server.js",
+    "prestart": "npm run build",
+    "start": "exec node dist/server.js",
     "test": "npm run build && node --test \"dist/__tests__/*.test.js\""
   },
   "repository": {

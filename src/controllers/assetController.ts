@@ -1,4 +1,5 @@
 import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import type { ReadableStream as NodeReadableStream } from "node:stream/web";
 import type { Request, Response } from "express";
 import { getPublicAsset } from "../services/assetService.js";
@@ -42,5 +43,13 @@ export const getAsset = async (req: Request, res: Response) => {
     res.end();
     return;
   }
-  Readable.fromWeb(response.body as NodeReadableStream).pipe(res);
+  // pipeline 會處理兩端的錯誤並一併關閉：使用 pipe 時，上游中斷的錯誤沒有人處理，會讓整個行程結束
+  try {
+    await pipeline(Readable.fromWeb(response.body as NodeReadableStream), res);
+  } catch (error) {
+    // 使用者切歌或離開頁面會提早關閉連線，屬正常情況；header 已送出，無法再改為錯誤回應
+    if ((error as NodeJS.ErrnoException).code !== "ERR_STREAM_PREMATURE_CLOSE") {
+      console.error("[getAsset] Asset stream failed:", error);
+    }
+  }
 };

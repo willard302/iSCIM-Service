@@ -5,7 +5,7 @@
 ```bash
 npm run dev    # 本機開發
 npm test       # 編譯並執行測試
-npm start      # 編譯並啟動
+npm start      # 編譯並啟動（編譯在 prestart，服務本身直接由 node 執行，才收得到部署平台的 SIGTERM）
 ```
 
 若與 Nuxt 同機開發，請為此服務指定不同 port，例如 `PORT=3001 npm run dev`。

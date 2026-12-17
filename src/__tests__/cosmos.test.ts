@@ -387,4 +387,54 @@ describe("public assets", () => {
     });
     assert.equal(status, 400);
   });
+
+  /** 以假的上游回應取代 Supabase；回傳上游 body 是否已被取消與請求使用的 signal */
+  const withUpstream = async (
+    pull: (controller: ReadableStreamDefaultController<Uint8Array>, count: number) => void,
+    run: (state: { cancelled: boolean; signal: AbortSignal | null | undefined }) => Promise<void>,
+  ) => {
+    const realFetch = globalThis.fetch;
+    const state: { cancelled: boolean; signal: AbortSignal | null | undefined } = { cancelled: false, signal: undefined };
+    let count = 0;
+    globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+      if (!String(input).includes("supabase.co")) return realFetch(input, init);
+      state.signal = init?.signal;
+      const body = new ReadableStream<Uint8Array>({
+        pull: controller => pull(controller, count++),
+        cancel: () => { state.cancelled = true; },
+      });
+      return new Response(body, { status: 200, headers: { "content-type": "audio/mpeg" } });
+    }) as typeof fetch;
+    try {
+      await run(state);
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  };
+
+  it("keeps serving requests when the upstream fails in the middle of a stream", async () => {
+    await withUpstream(
+      (controller, count) => (count < 3 ? controller.enqueue(new Uint8Array(1024)) : controller.error(new Error("upstream aborted"))),
+      async () => {
+        // 內容不完整：連線中斷，不可當成下載成功
+        await assert.rejects(async () => (await fetchPath("/api/assets/music_default/a.mp3")).arrayBuffer());
+        assert.equal((await fetchPath("/api/health")).status, 200);
+      },
+    );
+  });
+
+  it("cancels the upstream when the listener leaves", async () => {
+    await withUpstream(
+      controller => controller.enqueue(new Uint8Array(64 * 1024)),
+      async (state) => {
+        const client = new AbortController();
+        const response = await fetchPath("/api/assets/music_default/a.mp3", { signal: client.signal });
+        await response.body!.getReader().read();
+        client.abort();
+        for (let attempt = 0; attempt < 100 && !state.cancelled; attempt++) await new Promise(resolve => setTimeout(resolve, 10));
+        assert.equal(state.cancelled, true);
+        assert.equal((await fetchPath("/api/health")).status, 200);
+      },
+    );
+  });
 });

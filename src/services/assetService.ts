@@ -13,7 +13,19 @@ const STORAGE_BUCKET_HOSTS: Record<string, string> = {
   numbers: "jkcabaimigxlmfnmdzbr.supabase.co",
 };
 const USER_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const REQUEST_TIMEOUT_MS = 30_000;
+/** 等待上游開始回應的時間上限，不含傳輸內容：音樂會隨播放進度慢慢讀取，整段傳輸可能遠超過 30 秒 */
+const RESPONSE_TIMEOUT_MS = 30_000;
+
+/** 只在收到回應 header 前限時的 fetch；`AbortSignal.timeout` 會連同傳輸中的內容一起中斷，不適用於串流 */
+const fetchWithResponseTimeout = async (url: string, init: RequestInit) => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), RESPONSE_TIMEOUT_MS);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+};
 
 export type AssetResult =
   | { kind: "file"; contentType: string; data: Uint8Array; headers: Record<string, string> }
@@ -101,9 +113,8 @@ export const getPublicAsset = async (bucket: string, segments: string[], request
   const encodedPath = segments.map(segment => encodeURIComponent(segment)).join("/");
   let response: Response;
   try {
-    response = await fetch(`https://${STORAGE_BUCKET_HOSTS[bucket]}/storage/v1/object/public/${bucket}/${encodedPath}`, {
+    response = await fetchWithResponseTimeout(`https://${STORAGE_BUCKET_HOSTS[bucket]}/storage/v1/object/public/${bucket}/${encodedPath}`, {
       ...(request.range ? { headers: { range: request.range } } : {}),
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
   } catch {
     throw new HttpError(502, "Unable to retrieve asset.");
