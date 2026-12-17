@@ -59,6 +59,15 @@ export const emailTokenModel = {
     return row ? toIsoString(row.created_at) : null;
   },
 
+  /**
+   * 刪除已過期的 token，回傳刪除筆數。token 有效期（至少 1 小時）遠長於重寄冷卻（60 秒），
+   * 刪除過期 token 不影響 `findLatestCreatedAt` 的冷卻判斷
+   */
+  async deleteExpired(): Promise<number> {
+    const { rows } = await query("DELETE FROM email_tokens WHERE expires_at <= now() RETURNING id");
+    return rows.length;
+  },
+
   /** 取出並刪除 token；不存在、已使用或已過期時回傳 null，因此同一連結只能使用一次 */
   async consume(purpose: EmailTokenPurpose, tokenHash: string): Promise<EmailTokenRecord | null> {
     const { rows: [row] } = await query<EmailTokenRow>(

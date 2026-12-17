@@ -3,6 +3,7 @@ import app from "./app.js";
 import { getAuthSecret, getClientIpHeader, getSiteUrl } from "./config/auth.js";
 import { getChartKeySecret } from "./config/numberCharts.js";
 import { closeDb, getDb } from "./database/db.js";
+import { startAuthCleanup } from "./services/authCleanup.js";
 import { startNumberChartCleanup } from "./services/numberChartCleanup.js";
 
 const isProduction = process.env.NODE_ENV === "production";
@@ -13,6 +14,7 @@ getChartKeySecret();
 getAuthSecret();
 await getDb();
 startNumberChartCleanup();
+startAuthCleanup();
 
 // App 直接呼叫本服務：未設定時信件連結會指向本服務網域、所有使用者的限流會算在同一個 proxy IP
 if (isProduction && !getSiteUrl()) console.warn("⚠️ SITE_URL is not configured; email links will point to this service's domain.");

@@ -1,7 +1,6 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import type {
   LocationCityRecord,
-  LocationCoordinateRecord,
   LocationCountryRecord,
 } from "../types/content.js";
 
@@ -44,7 +43,90 @@ const readContent = async <T = unknown>(path: string): Promise<T> => {
 
 let countriesPromise: Promise<LocationCountryRecord[]> | undefined;
 let cityCodesPromise: Promise<Set<string>> | undefined;
-let coordinateIndexPromise: Promise<Array<[number, number, string, string]>> | undefined;
+
+/** `city-coordinate-index.json` 的一筆：[緯度, 經度, 國家代碼, 城市名稱] */
+type CoordinateRow = [number, number, string, string];
+
+/** 依緯度排序的城市座標；`order` 為在原始檔中的位置，距離相同時取原始檔中較前面的城市 */
+interface CoordinateIndex {
+  latitudes: Float64Array;
+  rows: CoordinateRow[];
+  order: Uint32Array;
+}
+
+let coordinateIndexPromise: Promise<CoordinateIndex> | undefined;
+
+const getCoordinateIndex = () => {
+  coordinateIndexPromise ??= readJson<CoordinateRow[]>("locations/city-coordinate-index.json").then((source) => {
+    const positions = source.map((_, index) => index).sort((a, b) => source[a]![0] - source[b]![0] || a - b);
+    return {
+      latitudes: Float64Array.from(positions, position => source[position]![0]),
+      rows: positions.map(position => source[position]!),
+      order: Uint32Array.from(positions),
+    };
+  });
+  coordinateIndexPromise.catch(() => {
+    coordinateIndexPromise = undefined;
+  });
+  return coordinateIndexPromise;
+};
+
+const toRadians = (degrees: number) => degrees * Math.PI / 180;
+
+/** 兩點的球面中心角（弧度，haversine） */
+const angularDistance = (lat1: number, lng1: number, lat2: number, lng2: number) => {
+  const latitudeDelta = toRadians(lat2 - lat1);
+  const longitudeDelta = toRadians(lng2 - lng1);
+  const a = Math.sin(latitudeDelta / 2) ** 2
+    + Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) * Math.sin(longitudeDelta / 2) ** 2;
+  return 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+};
+
+/** 第一個緯度 ≥ `lat` 的位置 */
+const lowerBound = (latitudes: Float64Array, lat: number) => {
+  let low = 0;
+  let high = latitudes.length;
+  while (low < high) {
+    const middle = (low + high) >>> 1;
+    if (latitudes[middle]! < lat) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+};
+
+// 浮點誤差的容許量，確保距離相同的城市不會因誤差被略過
+const DISTANCE_EPSILON = 1e-12;
+
+/**
+ * 最近的城市。兩點的球面距離不小於緯度差，因此從查詢緯度往南北兩側依緯度由近到遠檢查，
+ * 緯度差超過目前最近距離後即可停止，不必計算全部 4 萬多筆
+ */
+const findNearestCoordinate = ({ latitudes, rows, order }: CoordinateIndex, lat: number, lng: number) => {
+  let nearest = -1;
+  let nearestDistance = Number.POSITIVE_INFINITY;
+
+  const consider = (position: number) => {
+    const row = rows[position]!;
+    const distance = angularDistance(lat, lng, row[0], row[1]);
+    if (distance < nearestDistance || (distance === nearestDistance && order[position]! < order[nearest]!)) {
+      nearest = position;
+      nearestDistance = distance;
+    }
+  };
+
+  let north = lowerBound(latitudes, lat);
+  let south = north - 1;
+  while (north < rows.length || south >= 0) {
+    const northGap = north < rows.length ? toRadians(latitudes[north]! - lat) : Number.POSITIVE_INFINITY;
+    const southGap = south >= 0 ? toRadians(lat - latitudes[south]!) : Number.POSITIVE_INFINITY;
+    if (Math.min(northGap, southGap) > nearestDistance + DISTANCE_EPSILON) break;
+
+    if (northGap <= southGap) consider(north++);
+    else consider(south--);
+  }
+
+  return nearest === -1 ? null : rows[nearest]!;
+};
 
 const getCountries = () => {
   countriesPromise ??= readJson<LocationCountryRecord[]>("locations/global-country.json");
@@ -128,41 +210,17 @@ export const getCityCoordinates = async (country: string, cityName: string) => {
 };
 
 export const findNearestLocation = async (lat: number, lng: number) => {
-  coordinateIndexPromise ??= readJson<Array<[number, number, string, string]>>(
-    "locations/city-coordinate-index.json",
-  );
-  const [coordinateIndex, countries] = await Promise.all([coordinateIndexPromise, getCountries()]);
-  let nearest: LocationCoordinateRecord | null = null;
-  let nearestDistance = Number.POSITIVE_INFINITY;
-
-  for (const row of coordinateIndex) {
-    const latitude = row[0];
-    const longitude = row[1];
-    const latitudeDelta = (latitude - lat) * Math.PI / 180;
-    const longitudeDelta = (longitude - lng) * Math.PI / 180;
-    const a = Math.sin(latitudeDelta / 2) ** 2
-      + Math.cos(lat * Math.PI / 180) * Math.cos(latitude * Math.PI / 180)
-      * Math.sin(longitudeDelta / 2) ** 2;
-    const distance = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-
-    if (distance < nearestDistance) {
-      nearestDistance = distance;
-      nearest = {
-        lat: latitude,
-        lng: longitude,
-        countryCode: row[2],
-        city: row[3],
-      };
-    }
-  }
-
+  const [coordinateIndex, countries] = await Promise.all([getCoordinateIndex(), getCountries()]);
+  const nearest = findNearestCoordinate(coordinateIndex, lat, lng);
   if (!nearest) return null;
-  const country = countries.find(item => item.code === nearest?.countryCode);
+
+  const [latitude, longitude, countryCode, city] = nearest;
+  const country = countries.find(item => item.code === countryCode);
   if (!country) return null;
 
   return {
     country: { value: country.code, label: country.name },
-    city: nearest.city,
-    coordinates: { lat: nearest.lat, lng: nearest.lng },
+    city,
+    coordinates: { lat: latitude, lng: longitude },
   };
 };

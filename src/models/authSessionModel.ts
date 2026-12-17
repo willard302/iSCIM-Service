@@ -60,6 +60,12 @@ export const authSessionModel = {
     await query("DELETE FROM auth_sessions WHERE id = $1", [sessionId]);
   },
 
+  /** 刪除所有帳號已過期的 session，回傳刪除筆數（定期清理，見 services/authCleanup.ts） */
+  async deleteExpired(): Promise<number> {
+    const { rows } = await query("DELETE FROM auth_sessions WHERE expires_at <= now() RETURNING id");
+    return rows.length;
+  },
+
   /** 撤銷帳號的所有 session；`exceptSessionId` 為要保留的目前 session */
   async deleteByAccountId(accountId: string, exceptSessionId?: string): Promise<void> {
     await query(
