@@ -183,10 +183,11 @@ App 內購買入帳會向 Apple／Google 確認交易，需設定 `APP_STORE_*`�
 | `GET /api/locations/countries`、`POST /cities`、`/coordinates`、`/reverse` | 無 | 與 `/api/content/locations/*` 相同 |
 | `GET /api/activities` | 無 | 與 `/api/content/activities` 相同 |
 | `POST`／`DELETE /api/user/avatar` | 登入 | 上傳（multipart `file`，PNG／JPEG／WebP／GIF，依檔案內容判斷，≤5 MB）／刪除頭像；回傳 `{ avatar }` |
-| `GET /api/assets/:bucket/*` | 無 | `avatar` 由 `avatars` 資料表讀取；`numbers`、`five_elements`、`music_*` 代理 Supabase Storage 的公開網址（支援 `Range`） |
+| `GET /api/assets/:bucket/*` | 無 | `avatar` 由 `avatars` 資料表讀取；`music_*` 讀取 `public/music/{bucket}/`，沒有的檔案與 `numbers`、`five_elements` 代理 Supabase Storage 的公開網址（皆支援 `Range`） |
 
 - 沒有在商城上架的卡片為會員方案贈送項目，依 `data/content/cosmos/*.json` 的 `minLevel` 開放（未設定者訪客也可看），等級不足時回傳 `requiredLevel`。
 - 未解鎖的卡片不回傳 `imageUrl`、`crashHesitation`；付費與限定等級卡片的 `imageUrl` 為簽章網址（以 `AUTH_SECRET` 簽署，有效 10～20 分鐘），App 以 CSS 載圖、帶不了 Authorization header，因此以網址授權。
+- 音樂快取 30 天且網址沒有版本：更換音檔內容時請改用新檔名並更新 `data/content/` 的 `src`。音檔會永久留在 git 歷史，只適合放少量、不常更換的檔案。
 - 頭像存於資料庫（`avatars`，刪除帳號時一併刪除），不需持久磁碟；會員資料的 `avatar` 為 `/api/assets/avatar/<id>?v=<時間戳>`。
 - 頭像網址的 `v` 為上傳時間（毫秒），每次上傳網址都會改變：`v` 為目前版本時回 `public, max-age=31536000, immutable`，其他（舊版本或未帶 `v`）為 `public, max-age=3600`。回應帶 `ETag`、`Last-Modified`，條件式請求未變更時回 `304`，不從資料庫讀出圖檔。
 - 刪除帳號時同時刪除會員的 `user` 圖卡組。

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { request as httpRequest } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -386,6 +386,57 @@ describe("public assets", () => {
       }).on("error", reject).end();
     });
     assert.equal(status, 400);
+  });
+
+  it("serves every catalog track from the project without contacting Supabase", async () => {
+    const directory = new URL("../../data/content/", import.meta.url);
+    const paths = new Set<string>();
+    for (const name of await readdir(directory)) {
+      if (!name.endsWith(".json")) continue;
+      for (const [path] of (await readFile(new URL(name, directory), "utf8")).matchAll(/\/api\/assets\/music_[^"?]+/g)) paths.add(path);
+    }
+    assert.ok(paths.size > 0);
+
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+      if (String(input).includes("supabase.co")) throw new Error(`unexpected upstream request: ${String(input)}`);
+      return realFetch(input, init);
+    }) as typeof fetch;
+    try {
+      for (const path of paths) {
+        const response = await fetchPath(path, { method: "HEAD" });
+        assert.equal(response.status, 200, path);
+        assert.equal(response.headers.get("content-type"), "audio/mpeg", path);
+        assert.equal(response.headers.get("cache-control"), "public, max-age=2592000", path);
+      }
+
+      // 拖曳播放進度與重新驗證快取
+      const [path] = paths;
+      const partial = await fetchPath(path!, { headers: { Range: "bytes=100-199" } });
+      assert.equal(partial.status, 206);
+      assert.match(partial.headers.get("content-range") ?? "", /^bytes 100-199\/\d+$/);
+      assert.equal((await partial.arrayBuffer()).byteLength, 100);
+      const etag = (await fetchPath(path!, { method: "HEAD" })).headers.get("etag")!;
+      // fetch 手動帶 If-None-Match 時會自動加上 Cache-Control: no-cache，需覆寫才等同瀏覽器的重新驗證
+      const revalidated = await fetchPath(path!, { headers: { "If-None-Match": etag, "Cache-Control": "max-age=0" } });
+      assert.equal(revalidated.status, 304);
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
+
+  it("does not read files outside the music directory", async () => {
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => (
+      String(input).includes("supabase.co") ? new Response(null, { status: 404 }) : realFetch(input, init)
+    )) as typeof fetch;
+    try {
+      for (const file of ["..%2F..%2F..%2Fpackage.json", "..%2Fmusic_custom%2Fmymusic_01.mp3", "none.mp3"]) {
+        assert.equal((await fetchPath(`/api/assets/music_default/${file}`)).status, 404, file);
+      }
+    } finally {
+      globalThis.fetch = realFetch;
+    }
   });
 
   /** 以假的上游回應取代 Supabase；回傳上游 body 是否已被取消與請求使用的 signal */

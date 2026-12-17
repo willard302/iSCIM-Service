@@ -31,6 +31,11 @@ export const getAsset = async (req: Request, res: Response) => {
     return;
   }
 
+  if (asset.kind === "local") {
+    res.sendFile(asset.filePath, { headers: { "Cache-Control": asset.cacheControl } });
+    return;
+  }
+
   const { response } = asset;
   res.status(response.status);
   for (const name of PASSTHROUGH_HEADERS) {

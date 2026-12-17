@@ -1,11 +1,16 @@
+import { stat } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import { HttpError } from "../utils/httpError.js";
 import { findAvatar, findAvatarUpdatedAt } from "./avatarService.js";
 
 /**
- * 公開素材 `/api/assets/:bucket/*`：頭像由資料庫讀取，其他 bucket 代理既有 Supabase Storage 的公開網址（不需金鑰）。
+ * 公開素材 `/api/assets/:bucket/*`：頭像由資料庫讀取；音樂讀取專案內的 `public/music/{bucket}`，
+ * 沒有的檔案與其他 bucket 代理既有 Supabase Storage 的公開網址（不需金鑰）。
  * 規則與前端專案原本的 `server/repositories/fileRepository.ts` 相同。
  */
 const AVATAR_BUCKET = "avatar";
+const MUSIC_DIRECTORY = new URL("../../public/music/", import.meta.url);
+const MUSIC_BUCKETS = new Set(["music_custom", "music_default"]);
 const STORAGE_BUCKET_HOSTS: Record<string, string> = {
   five_elements: "jkcabaimigxlmfnmdzbr.supabase.co",
   music_custom: "jkcabaimigxlmfnmdzbr.supabase.co",
@@ -29,6 +34,8 @@ const fetchWithResponseTimeout = async (url: string, init: RequestInit) => {
 
 export type AssetResult =
   | { kind: "file"; contentType: string; data: Uint8Array; headers: Record<string, string> }
+  /** 專案內的檔案，由 Express 的 sendFile 處理 Range 與條件式請求 */
+  | { kind: "local"; filePath: string; cacheControl: string }
   | { kind: "not-modified"; headers: Record<string, string> }
   | { kind: "remote"; response: Response };
 
@@ -44,6 +51,8 @@ export interface AssetRequest {
 // 網址帶有目前版本時內容固定，可長期快取；舊版本或未帶版本的網址維持原本的 1 小時
 const VERSIONED_CACHE_CONTROL = "public, max-age=31536000, immutable";
 const UNVERSIONED_CACHE_CONTROL = "public, max-age=3600";
+// 音樂網址沒有版本：更換內容時須改用新檔名，否則裝置最久 30 天仍播放舊檔
+const MUSIC_CACHE_CONTROL = "public, max-age=2592000";
 
 const toAvatarHeaders = (updatedAt: Date, version: string | undefined) => ({
   ETag: `"${updatedAt.getTime()}"`,
@@ -100,6 +109,15 @@ const assertSafeSegments = (segments: string[]) => {
   }
 };
 
+/** 專案內的音樂檔，只有一層；檔名含 `/`（由 `%2F` 解碼而來）時不視為本機檔案。不存在時回傳 null */
+const findMusicFile = async (bucket: string, segments: string[]): Promise<string | null> => {
+  const [fileName] = segments;
+  if (!MUSIC_BUCKETS.has(bucket) || segments.length !== 1 || !fileName || fileName.includes("/")) return null;
+  const filePath = fileURLToPath(new URL(`${bucket}/${encodeURIComponent(fileName)}`, MUSIC_DIRECTORY));
+  const stats = await stat(filePath).catch(() => null);
+  return stats?.isFile() ? filePath : null;
+};
+
 export const getPublicAsset = async (bucket: string, segments: string[], request: AssetRequest = {}): Promise<AssetResult> => {
   if (bucket !== AVATAR_BUCKET && !STORAGE_BUCKET_HOSTS[bucket]) throw notFound();
   assertSafeSegments(segments);
@@ -109,6 +127,9 @@ export const getPublicAsset = async (bucket: string, segments: string[], request
     if (segments.length !== 1 || !accountId || !USER_ID_PATTERN.test(accountId)) throw notFound();
     return getAvatarAsset(accountId, request);
   }
+
+  const musicFile = await findMusicFile(bucket, segments);
+  if (musicFile) return { kind: "local", filePath: musicFile, cacheControl: MUSIC_CACHE_CONTROL };
 
   const encodedPath = segments.map(segment => encodeURIComponent(segment)).join("/");
   let response: Response;
